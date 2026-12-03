@@ -1,0 +1,70 @@
+03:50:27 | 📊 Paper Mode
+03:50:28 | ✅ Connected | 772 futures markets (Binance USDⓈ-M)
+03:50:28 | 📊 Binance Fees: Maker 0.02% | Taker 0.05%
+03:50:28 | 📊 Market type: PERPETUAL FUTURES (swap) — verified
+03:50:28 | 📋 Limit Orders: ENABLED (offset 0.1%) -- the idle intraday scanner's; the book trades with market orders
+03:50:28 | 📂 Loaded state: $499.16 realised | 0 intraday positions | available $345.03 before open P&L (locked $154.13)
+03:50:28 | 📐 RISK @ $499.16: monthly dial 20% = $105.01/month (20% of this month's anchor $525.03)  |  the portfolio book trades: its month guard closes the book if MARKED equity falls that far below the month's anchor [C497]
+ 
+  ================================================================================================
+  OMEGA C551  PAPER  Binance perps
+  04 Dec 2026   03:50
+  start $499.16 realised  risk dial 20%/month
+  ================================================================================================
+ 
+  RISK FRAME -------------------------------------------------------------------------------------
+  EQUITY    $499.16 realised  772 markets
+  MONTH     dial 20% = $105.01 this month
+            used $25.87 realised (the guard counts MARKED equity once prices load)
+  BOOK      daily trend + momentum + carry, rebalanced 00:05 UTC
+            month guard on MARKED equity (open P&L counts)  intraday scanner idle
+  ------------------------------------------------------------------------------------------------
+ 
+03:50:28 |    (legacy Flask page not installed — the dashboard is the control panel)
+03:50:28 | 🌐 Remote control on http://0.0.0.0:8138 — TOKEN REQUIRED
+03:50:28 |    📱 Local network: http://10.0.0.160:8138/?t=<your token> (this machine's own address)
+03:50:28 |    🌍 Internet: put a Cloudflare Tunnel in front of this port.
+03:50:28 |        See deploy/DEPLOY.md — one command, no open ports, free.
+03:50:28 | ============================================================
+03:50:28 | 🤖 OMEGA V60 — INFORMATION ENGINE (C466)
+03:50:28 | 📊 C532 YOUR PLAN (paper until you go live): Delta vs CoinDCX funding gap (both in rupees) $1000 = $1000 of your $1000
+03:50:28 | 📊 C503 WHAT IS RUNNING -- the portfolio book trades the Binance paper account (an experiment, not your plan):
+03:50:28 |    RULE   C2 N2+N3 + range vol (GK): C2 = residual momentum, no crowded shorts (N2+N3) -- a FORWARD TEST in paper (C510); the admitted rule is scored beside it in the rule tournament
+03:50:28 |    BOOK   trend (C1) + momentum (C2) + carry (C3), equal risk; vol target 27% from the 20% dial; gross <= 3x equity; top 20 crypto; $6 minimum; 30% band
+03:50:28 |           rebalanced daily 00:05 UTC with market orders (paper fills at the ask/bid, taker 0.05%); 5x cross margin; funding at each coin's own interval; its one limit is the month guard on MARKED equity
+03:50:28 |    PAPER  never touches the account: rule tournament (C510, 9 rules on the same prices) at each rebalance · the same book on Delta Exchange India, $500 (C521), an experiment · Delta vs CoinDCX funding spread, both legs, $1000 (C532/C542: both in rupees; CoinDCX's rates are Binance's)
+03:50:28 |    IDLE   the intraday scanner, the OLD strategy (139 trades, 44W/95L before the 29 Sep 2026 fresh start; it lost after fees): it opens nothing, and its boot description is not printed (OMEGA_ENGINE=intraday runs and describes it)
+03:50:28 | 💡 Stop safely: sudo systemctl stop omega (Ctrl+C only when run by hand)
+03:50:28 | ============================================================
+03:50:28 | 🔄 Monitoring thread started — SPLIT LOOP [C397]: FAST leg every 0.8s (prices in PARALLEL → hard stop, trailing floor, peak floor, capture floor); SLOW leg every 20s (OHLCV/DRI) and 90s (BTC/ETH regime, AFTER positions are checked, never before) -- it watches INTRADAY positions; the book has no stops, its one limit is the month guard
+03:50:30 |    🇮🇳 C534 CoinDCX's coin list loaded: 506 rupee perps (api.coindcx.com); held pairs CoinDCX does not list, closed at the next daily run: none
+03:50:30 |    🏦 C527 Binance Flexible Savings USDT: 4.91% = 1.91% market + 3.00% on the first 800 USDT (read every 6 h)
+03:50:37 |    🔍 C540 real account (read-only) Delta India: no balance, 0 position(s), rent last 24 h +0.0000, 0 fill(s) | the paper ledger holds 10 pairs; nothing is traded live
+03:50:37 |    🔍 C540 real account (read-only) Pi42: INR 0.00 (margin 0.00), 0 position(s), rent last 24 h INR +0.00 (GST +0.00), 0 fill(s) | nothing is traded live
+03:50:38 |    🔍 C540 real account (read-only) CoinDCX: futures no futures balance; rupee wallet INR 0.07, 0 position(s), rent last 24 h 0 | nothing is traded live
+03:50:38 |    🧾 C550 (dry) boot: a restart -- the dry book starts again (the in-memory exchanges are empty)
+03:50:38 |    🧾 C550 (dry) boot: both exchanges read; 0 pair(s) matched
+03:50:39 |    🧾 C550 (dry) AIN: opened short Delta / long CoinDCX -- CoinDCX buy 722 at 0.078825 (INR margin, cross), then Delta sell 9 contracts at 0.078912 [c550-261203-AIN-d-open]; rupees: CoinDCX Rs 6,033 vs Delta Rs 6,037
+03:50:39 |    🧾 C550 (dry) AIXBT: opened long Delta / short CoinDCX -- CoinDCX sell 3446 at 0.012395 (INR margin, cross), then Delta buy 429 contracts at 0.0124172 [c550-261203-AIXBT-d-open]; rupees: CoinDCX Rs 4,528 vs Delta Rs 4,528
+03:50:40 |    🧾 C550 (dry) ALT: opened long Delta / short CoinDCX -- CoinDCX sell 14564 at 0.0042775 (INR margin, cross), then Delta buy 1816 contracts at 0.00427825 [c550-261203-ALT-d-open]; rupees: CoinDCX Rs 6,604 vs Delta Rs 6,604
+03:50:40 |    🧾 C550 (dry) ARC: opened short Delta / long CoinDCX -- CoinDCX buy 1280 at 0.026215 (INR margin, cross), then Delta sell 160 contracts at 0.026171 [c550-261203-ARC-d-open]; rupees: CoinDCX Rs 3,557 vs Delta Rs 3,559
+03:50:41 |    🧾 C550 (dry) ARIA: opened short Delta / long CoinDCX -- CoinDCX buy 312 at 0.228305 (INR margin, cross), then Delta sell 39 contracts at 0.228024 [c550-261203-ARIA-d-open]; rupees: CoinDCX Rs 7,551 vs Delta Rs 7,559
+03:50:41 |    🧾 C550 (dry) AUCTION: opened long Delta / short CoinDCX -- CoinDCX sell 21.6 at 2.4125 (INR margin, cross), then Delta buy 269 contracts at 2.41592 [c550-261203-AUCTION-d-open]; rupees: CoinDCX Rs 5,524 vs Delta Rs 5,524
+03:50:42 |    🧾 C550 (dry) JCT: opened short Delta / long CoinDCX -- CoinDCX buy 44860 at 0.0015215 (INR margin, cross), then Delta sell 56 contracts at 0.00151997 [c550-261203-JCT-d-open]; rupees: CoinDCX Rs 7,235 vs Delta Rs 7,235
+03:50:42 |    🧾 C550 (dry) KAITO: opened short Delta / long CoinDCX -- CoinDCX buy 250.6 at 0.15155 (INR margin, cross), then Delta sell 312 contracts at 0.151835 [c550-261203-KAITO-d-open]; rupees: CoinDCX Rs 4,026 vs Delta Rs 4,027
+03:50:43 |    🧾 C550 (dry) NOT: opened long Delta / short CoinDCX -- CoinDCX sell 159511 at 0.00027255 (INR margin, cross), then Delta buy 1986 contracts at 0.00027299 [c550-261203-NOT-d-open]; rupees: CoinDCX Rs 4,608 vs Delta Rs 4,608
+03:50:44 |    🧾 C550 (dry) STRK: opened long Delta / short CoinDCX -- CoinDCX sell 1363.9 at 0.036285 (INR margin, cross), then Delta buy 17 contracts at 0.0363053 [c550-261203-STRK-d-open]; rupees: CoinDCX Rs 5,246 vs Delta Rs 5,246
+03:50:44 |    🧾 C550 (dry) emergency stops (account at 25% of its half): AIN Delta short at 0.595756; AIXBT CoinDCX short at 0.0944942; ALT CoinDCX short at 0.023703; ARC Delta short at 0.316896; ARIA Delta short at 1.42074; AUCTION CoinDCX short at 15.5104; JCT Delta short at 0.0098264; KAITO Delta short at 1.64273; NOT CoinDCX short at 0.00204618; STRK CoinDCX short at 0.243715
+03:50:44 |    🧾 C550 (dry) day 2026-12-03: 10 pair(s) held on both exchanges; would be blocked live: the lock C550_LIVE_OK is off; cross margin not confirmed on CoinDCX and Delta India | real accounts (read-only): Delta India 0, 0 position(s); CoinDCX 0, 0 position(s) | the plan's accounts: Delta $590.16, CoinDCX $477.81
+03:50:44 | 💼 C488: portfolio engine ON -- the intraday scanner opens no new positions (OMEGA_ENGINE=intraday restores it); the book holds 16 positions
+03:51:17 | 
+============================================================
+🛑 Signal 15 — saving logs...
+============================================================
+ 
+  SESSION SUMMARY --------------------------------------------------------------------------------
+  RAN       0h00m  daily book  0 book fills this run  book closed 82 in all
+  P&L       $+0.00 (+0.00%)  $488.84 > $488.84  maxDD 0.00%
+  COST      fees $0.00  maker 0 / taker 0 fills
+  ------------------------------------------------------------------------------------------------
+ 
