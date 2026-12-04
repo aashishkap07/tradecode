@@ -224,7 +224,7 @@ ways on the same data. The "before" column reproduces Round 23's published figur
   - A fake key gets "401 Invalid credentials", so CoinDCX still recognises yours. 422 means it refuses something about
     the request or the key (an expired key, or a new rule).
   - After you deploy C549, the log line will carry CoinDCX's own reason. Please check `api.coindcx.com` → API
-    dashboard: is the key still listed, enabled and bound to 140.245.30.104?
+    dashboard: is the key still listed, enabled and bound to your server's public IP (the Oracle console, the instance page)?
   - This read is needed for B2/B3 (reconciling real balances), not for paper.
 - **Delta India:** 60 minutes of maintenance on 18 Oct at 01:00 (nothing ran then). A WebSocket change on 31 Oct does
   not affect the bot, which uses only Delta's REST interface. Rupee rate, contract sizes and the 0.05% taker fee are

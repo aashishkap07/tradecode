@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C552'
+_OMEGA_VERSION = 'C553'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -23822,10 +23822,11 @@ class C524CrossVenue(_C501Store):
                 p['jx']['fee_b'] = float(p['jx'].get('fee_b') or 0.0) + c_            # C544
         self.side['b'] -= tot
         self.fees += tot
+        frac = tot / self.eq if self.eq > 0 else 0.0                    # C553: the share of equity it cost
         self.eq -= tot
         self.venue_moves = (list(getattr(self, 'venue_moves', []) or []) +
                             [dict(at=datetime.utcnow().strftime('%Y-%m-%d %H:%M'), frm=_C542_V2[was][0], to=self.v2(),
-                                  pairs=len(self.pairs), cost=round(tot, 4))])[-10:]
+                                  pairs=len(self.pairs), cost=round(tot, 4), frac=round(frac, 8))])[-10:]
         self._c544_log(dict(t='move', ms=int(time.time() * 1000), frm=_C542_V2[was][0], to=self.v2(),
                             pairs=len(self.pairs), cost=round(tot, 6)))
         self._moved = True
@@ -23863,6 +23864,9 @@ class C524CrossVenue(_C501Store):
                     if x.get(k) is not None:
                         x[k] = round(float(x[k]) * f, 4)
             self._c544_scale(f)                                  # C544: the journal in the same money
+            for m in getattr(self, 'venue_moves', []) or []:     # C553: a move's cost in the same money (the monthly
+                if isinstance(m, dict) and m.get('cost') is not None:          # table reads its share of equity)
+                    m['cost'] = round(float(m['cost']) * f, 6)
             self.rebased = (self.rebased + [dict(at=datetime.utcnow().strftime('%Y-%m-%d %H:%M'),
                                                  frm=round(float(to) / f, 2), to=round(float(to), 2),
                                                  f=round(f, 6))])[-10:]
@@ -24487,6 +24491,85 @@ class C524CrossVenue(_C501Store):
                                f"${m[v]['eq']:.2f}, {100 * f:.0f}% of its ${m[v]['start']:.2f} (leverage {m[v]['lev']}x)" + tail)
         return m
 
+    def months(self):
+        """C553 (the operator, 4 Dec 2026: "i would like the bot to show each months % profit before & after tax
+        deduction"): each calendar month's result before and after tax, from the ledger's own daily record.
+
+        BEFORE TAX: the month's daily runs compounded (each run's result over the equity it started with), times any
+        one-off cost booked outside a run that month (a change of the second exchange, venue_moves: 8 Oct 2026,
+        Pi42 -> CoinDCX, $2.08), so the months chain to the ledger's equity exactly ('ties'). A run is dated by its
+        UTC day: 00:30 UTC is 06:00 IST, the same date in India. A rebase (a change of the paper allocation) is a
+        change of scale, not a result: the record is kept in fractions, so it carries through.
+        AFTER TAX: C528_TAX_RATE (31.2%: the top slab + cess) on each Indian tax year's (April-March) NET profit,
+        as speculative business income. A month's tax is what it adds to its year's bill: a losing month lowers the
+        year's tax while the year is in profit (its loss after tax is smaller); a year that ends in a loss carries
+        it forward against later years' profits (the law's 4-year limit is not applied here). The rupee figures
+        for the return are in the tax statement (omega_tax_statement.py), not here."""
+        rate = float(getattr(self.cfg, 'C528_TAX_RATE', 0.312))
+        with self._lock:
+            daily = sorted((int(k), float(v)) for k, v in self.daily.items())
+            moves = [dict(m) for m in (getattr(self, 'venue_moves', []) or []) if isinstance(m, dict)]
+            base, eq_now = float(self.start_equity or 0.0), float(self.eq or 0.0)
+        if not daily or base <= 0:
+            return dict(rows=[], rate=rate)
+        mkey = lambda ms: datetime.utcfromtimestamp(ms / 1000).strftime('%Y-%m')
+        mv = []
+        for m in moves:
+            try:
+                mv.append((int(datetime.strptime(str(m['at']), '%Y-%m-%d %H:%M').replace(tzinfo=timezone.utc)
+                               .timestamp() * 1000), m))
+            except Exception:
+                continue
+        mv.sort(key=lambda a: a[0])
+        fac, runs, grow, j, offs = {}, {}, [1.0], 0, []
+
+        def one_off(t, m):
+            f = m.get('frac')
+            f = float(f) if f is not None else float(m.get('cost') or 0.0) / max(base * grow[0], 1e-9)
+            k = mkey(t)
+            fac[k] = fac.get(k, 1.0) * (1.0 - f)
+            grow[0] *= (1.0 - f)
+            offs.append(dict(m=k, what='exchange change', pct=round(100 * f, 4)))
+        for dk, r in daily:
+            while j < len(mv) and mv[j][0] < dk:                    # a cost booked between runs comes before the next
+                one_off(*mv[j]); j += 1
+            k = mkey(dk)
+            fac[k] = fac.get(k, 1.0) * (1.0 + r)
+            runs[k] = runs.get(k, 0) + 1
+            grow[0] *= (1.0 + r)
+        while j < len(mv):
+            one_off(*mv[j]); j += 1
+        rows, eq0, carry, cum, fy_now, tax_all = [], base, 0.0, 0.0, None, 0.0
+        cur = datetime.utcnow().strftime('%Y-%m')
+        for k in sorted(fac):
+            y, mo = int(k[:4]), int(k[5:7])
+            fy = y if mo >= 4 else y - 1                              # the Indian tax year, April-March
+            if fy != fy_now:
+                if fy_now is not None:
+                    carry = min(0.0, cum + carry)                     # a year's loss is carried forward
+                fy_now, cum = fy, 0.0
+            pre = fac[k] - 1.0
+            pnl = eq0 * pre
+            due0 = rate * max(0.0, cum + carry)
+            cum += pnl
+            tax = rate * max(0.0, cum + carry) - due0
+            tax_all += tax
+            rows.append(dict(m=k, runs=runs.get(k, 0), pre=round(100 * pre, 2),
+                             post=round(100 * (pnl - tax) / eq0, 2) if eq0 > 0 else 0.0,
+                             pnl=round(pnl, 2), tax=round(tax, 2), eq0=round(eq0, 2), fy=f"{fy}-{(fy + 1) % 100:02d}",
+                             part=k == cur))
+            eq0 += pnl
+        return dict(rows=rows, rate=rate, pre=round(100 * (eq0 / base - 1), 2),
+                    post=round(100 * (eq0 - base - tax_all) / base, 2), pnl=round(eq0 - base, 2), tax=round(tax_all, 2),
+                    start=round(base, 2), eq=round(eq0, 2), ties=abs(eq0 - eq_now) < 0.01, gap=round(eq_now - eq0, 4),
+                    carried=round(min(0.0, cum + carry), 2), one_offs=offs)
+
+    def _months_safe(self):
+        try:
+            return self.months() if self.start_equity else dict(rows=[])
+        except Exception as e:
+            return dict(rows=[], error=f"{type(e).__name__}: {e}")
+
     def status(self):
         with self._lock:
             base = self.start_equity
@@ -24505,6 +24588,7 @@ class C524CrossVenue(_C501Store):
                         last_run=self.last_run, next_run_utc=f"{h:02d}:{m:02d}", info=self.info,
                         same_max=self.same_cap(),                                                     # C546
                         jump=self.jump_risk(),                                                        # C547
+                        months=self._months_safe(),                                                   # C553
                         record=_c490_record(np.array([self.daily[k] for k in sorted(self.daily)], float)),
                         margins=self._margins_safe(), pending=self._pending_safe(), rebased=self.rebased[-1:],
                         transfers=self.transfers[-5:], n_transfers=len(self.transfers), v2=self.v2(),
@@ -46467,6 +46551,7 @@ details.fold>.inner>section:first-child,details.fold>.inner>.grid:first-child{ma
      experiment and technical panel below, folded away (all of it still there, one tap to open). -->
 <div id="simple" class="plain" hidden>
   <section><h2>Your money (your plan)</h2><div id="s-money">&mdash;</div></section>
+  <section><h2>Month by month, before and after tax</h2><div id="s-months">&mdash;</div></section>
   <section><h2>Your two accounts</h2><div id="s-acc">&mdash;</div></section>
   <section><h2>Your pairs (one coin, two opposite bets)</h2><div id="s-pairs">&mdash;</div></section>
   <section><h2>What happens next</h2><div id="s-next">&mdash;</div></section>
@@ -47259,12 +47344,36 @@ function renderSimple(d){
     '<div class="s">Every hour it checks both accounts and warns if one runs low.</div>'+
     '<div class="s">'+(P.paper?'<b>Live trading is locked.</b> Real money is planned for March 2027, only if the tests in the plan pass.':
       '<b class="bad">Live trading is ON.</b>')+'</div>';
+  try{renderMonths(xv)}catch(e8){q('s-months').textContent='months: '+e8}   /* C553 */
   try{renderTests(d,xv)}catch(e6){q('s-test').textContent='tests: '+e6}
   try{renderReal(d)}catch(e7){q('realacc').textContent='real accounts: '+e7}
   var ex=(P.rows||[]).filter(function(r){return !r.plan&&r.start>0}).map(function(r){
     var n={book:'Binance book',delta:'Delta book',spot:'spot pot',carry:'carry',savings:'Savings',pendle:'Pendle'}[r.key]||r.label;
     return n+' '+(r.pct===null||r.pct===undefined?money(r.eq):((r.pct>=0?'+':'')+Number(r.pct).toFixed(2)+'%'))});
   q('moresum').textContent='(not your money'+(ex.length?': '+ex.join(' · '):'')+')';
+}
+
+/* C553: the operator, 4 Dec 2026: "i would like the bot to show each months % profit before & after tax deduction".
+   The ledger's own daily record, compounded by calendar month (C524CrossVenue.months); tax on each tax year's net. */
+function renderMonths(xv){
+  var M=xv.months||{},R=M.rows||[],box=q('s-months');
+  if(!box)return;
+  if(M.error){box.innerHTML='<span class="muted">unavailable: '+M.error+'</span>';return}
+  if(!R.length){box.innerHTML='<span class="muted">appears after the first daily run</span>';return}
+  var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var pc=function(v){v=Number(v)||0;return '<span class="'+cls(v)+'">'+(v>=0?'+':'')+v.toFixed(2)+'%</span>'};
+  var h='<table class="pairs"><tr><th>month</th><th>before tax</th><th>after tax</th><th>profit</th></tr>';
+  R.forEach(function(r){var a=String(r.m).split('-');
+    h+='<tr><td>'+mo[(+a[1])-1]+' '+a[0]+(r.part?' <span class="muted">(so far, '+r.runs+' day'+(r.runs===1?'':'s')+')</span>':'')+
+      '</td><td>'+pc(r.pre)+'</td><td>'+pc(r.post)+'</td><td class="'+cls(r.pnl)+'">'+sgn(r.pnl)+'</td></tr>'});
+  h+='<tr><td><b>since you started</b></td><td><b>'+pc(M.pre)+'</b></td><td><b>'+pc(M.post)+'</b></td><td class="'+cls(M.pnl)+'"><b>'+sgn(M.pnl)+'</b></td></tr></table>';
+  h+='<div class="s muted">After tax: minus '+(100*(Number(M.rate)||0)).toFixed(1)+'% (your slab + cess) of each tax year\u2019s net profit (April to March). '+
+    'A month\u2019s tax is what it adds to its year\u2019s bill, so a losing month lowers the year\u2019s tax, and a year that ends in a loss carries it forward. '+
+    'Tax so far '+m2(M.tax)+(Number(M.carried)<0?' \u00b7 loss carried forward '+m2(-M.carried):'')+'. Every cost is counted: fees, money moves'+
+    ((M.one_offs||[]).length?' and the one-off cost of changing exchange ('+M.one_offs.map(function(o){var b=String(o.m).split('-');return mo[(+b[1])-1]+' '+b[0]}).join(', ')+')':'')+
+    (M.ties?'. The months add up exactly to your plan\u2019s '+m2(M.eq)+' at the last daily run.':'.')+'</div>';
+  if(M.ties===false)h+='<div class="s warn">The months differ from the plan\u2019s ledger by '+m2(M.gap)+'. Please tell me.</div>';
+  box.innerHTML=h;
 }
 
 /* C538: round 19's two near-misses run beside the daily rule as paper copies. Scored once a day, after

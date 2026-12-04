@@ -49,6 +49,8 @@ keys, withdrawals off, locked to your server's IP.
   - **neither account ever below 40%** of its half, with the even-outs.
 - **Partial pass:** an average of +0.5% to +1.5% a month, or one month below
   −4% → start at **$500**, not $1,000.
+  - **4 Dec 2026:** you chose **$1,500** for March (Round 27). A partial pass still means **$500**, as written: a third
+    of $1,500 instead of half of $1,000, so the gate is stricter, never looser.
 - **Fail:** an average under +0.5% → **no live in March**. Write up why.
 - **1 Nov 2026 (C549):** the research was re-run after a counting error was fixed (Delta's temporary hourly rent
   payments, `reports/2026-11-01_monthly_review.md`). Its planning case is now **+3.66% a month before tax** (costs ×5;
@@ -151,10 +153,10 @@ Every step below runs in paper or dry-run until G1–G6 pass.
 | 1–2 Dec | monthly review + the research refresh | nothing |
 | from 15 Dec | **B3: dry run on your server.** Every day the bot builds the real orders, logs them, sends none, and compares them with paper. The phone alert for "move money NOW" is set up here, and the account-health check runs **every 5 minutes** (hourly in paper; C537: deciding stays once a day, watching gets faster). | choose the alert channel (Telegram or similar) |
 | 1 Jan | monthly review | nothing |
-| 1 Feb | monthly review; **pilot setup** | deposit **₹8,500 on each exchange** (= $100 on Delta at ₹85, 83.33 USDT on CoinDCX at ₹102: equal rupees, corrected 23 Oct); a **trading** key on each exchange, IP-locked to the server (withdrawals stay off) |
+| 1 Feb | monthly review; **pilot setup** | deposit **₹8,500 on each exchange** (= $100 on Delta at ₹85, 80.19 USDT on CoinDCX at its ₹106 since 21 Nov: equal rupees, corrected 23 Oct); a **trading** key on each exchange, IP-locked to the server (withdrawals stay off) |
 | 2–20 Feb | **B4: the pilot**, small real money | do one rupee transfer between the exchanges when the bot asks |
 | 20–25 Feb | **go / no-go** against G1–G6 | decide |
-| 1 Mar 2027 | **live**: ₹42,500 a side | top up to **₹42,500 on each exchange** ($500 on Delta, 416.67 USDT on CoinDCX) |
+| 1 Mar 2027 | **live**: ₹63,750 a side ($1,500 in all: your choice, 4 Dec) | top up to **₹63,750 on each exchange** ($750 on Delta, 601.42 USDT on CoinDCX at its ₹106) |
 
 **Each scheduled step fires into this session, which is in ultracode.**
 - Before working, each one checks that ultracode is still on.
@@ -177,9 +179,11 @@ Every step below runs in paper or dry-run until G1–G6 pass.
      (C545: every ITR-3 field, the 31 March balances, losses carried forward, a handover pack). A filing CA copies it
      into ITR-3; the operator fills in nothing (`reports/tax/README.md`).
    - Keep the exchanges' own statements too; from B3 the statement also checks itself against them.
-4. **Money (corrected 23 Oct): equal RUPEES on both exchanges.** **₹42,500 on each** for March (₹85,000 in all):
-   - Delta credits ₹85 per dollar, so ₹42,500 = $500;
-   - CoinDCX credits ₹102 per USDT, so ₹42,500 = 416.67 USDT.
+4. **Money (corrected 23 Oct): equal RUPEES on both exchanges.** **₹63,750 on each** for March (₹1,27,500 in all; you
+   chose $1,500 on 4 Dec after Round 27, `reports/2026-12-04_round27_more_pairs_and_500.md`; it was ₹42,500 each):
+   - Delta credits ₹85 per dollar, so ₹63,750 = $750;
+   - CoinDCX credits its own rate, ₹106 per USDT since 21 Nov (₹102 before), so ₹63,750 = 601.42 USDT. If CoinDCX
+     changes its rate, the rupees stay the same: equal rupees are what keep the two accounts level.
 
    For the February pilot it is **₹8,500 on each** (₹17,000).
    - **Why:** the two legs of a pair are matched in rupees (the CoinDCX leg's USDT = the Delta leg's dollars × 85/102).

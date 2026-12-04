@@ -82,7 +82,7 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
 - **OPEN ITEM, "Pi42 gateway" (8 Oct, must be solved before B2 on 15 Nov):** C540 deployed 8 Oct 13:43 IST; both keys saved
   with `deploy/omega-keys.sh` (Pi42 key 32/secret 32 chars, Delta 30/60). **Delta India works with a Read Data key** (balance
   0.00 read: no deposit yet), so Delta's docs' "wallets need Trading" did not apply to reading. **Pi42's fapi.pi42.com refuses the
-  server at its gateway:** 403 text/html, server cloudflare, even for an UNAUTHENTICATED GET from 140.245.30.104 (Oracle Cloud,
+  server at its gateway:** 403 text/html, server cloudflare, even for an UNAUTHENTICATED GET from the server's public IP (Oracle Cloud,
   Mumbai, AS31898) -- so it is the address, not the key. Ruled out: country (Mumbai), IPv6 (fapi/api.pi42.com have no AAAA),
   User-Agent (5 variants, all 403); api.pi42.com (public) answers the same server. Pi42's docs: trade permission is needed only
   for place/delete-order, add/reduce-margin, update/leverage, cancel-all-orders, close-all-positions -- NOT for the reads, so
@@ -98,7 +98,7 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     `403 text/html` = blocked like Pi42, then ZebPay is next. Then a CoinDCX account + KYC (no money, no key yet). The B2 routine
     checks Pi42 and CoinDCX.
   **Resolved 8 Oct ~17:15 IST:**
-  - C541 deployed (`OMEGA C541`, 16:56 IST). The CoinDCX server check answered `401 application/json` from 140.245.30.104.
+  - C541 deployed (`OMEGA C541`, 16:56 IST). The CoinDCX server check answered `401 application/json` from the server's public IP.
   - The operator's CoinDCX account is active.
   - C542 moves the plan to Delta + CoinDCX (paper).
 - **C542 deployed 8 Oct 19:14 IST** (`OMEGA C542`, omega_detail_20261008_191417.log). The move ran once at load:
@@ -215,6 +215,48 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **C553 + MARCH AT $1,500 + THE SERVER'S OUTPUTS (4 Dec 2026, ~21:09-23:00 IST).** The operator: "yes , go with 1500
+  usdt for March .. the output you requested is attached .. Also i would like the bot to show each months % profit before
+  & after tax deduction".
+  - **March at $1,500 (decided):** ₹63,750 on each exchange (₹1,27,500: $750 on Delta at ₹85, 601.42 USDT on CoinDCX at
+    its ₹106) -- rupees, NOT 1,500 USDT. Pilot ₹8,500 each unchanged; the paper stays $1,000 (gates in percent); a
+    PARTIAL go/no-go still means $500 as written (stricter). Updated: the roadmap (G1 note, section 3 table, section 4
+    money, ₹106), the timeline, the tax opinion (Q6), and all five routines' prompts: B3 (live capital $1,500 from a
+    data/ setting; C553; the reboot), monthly review, B4 (I5T-k1.5 instead of "cross on both"; ₹106; **the server's
+    IP removed from its prompt**), go/no-go (Round 26 accepted; $1,500 deposits; tax at $1,500), live day (I5T-k1.5
+    checks, ₹106 parity, ₹63,750).
+  - **The server's outputs (read-only):** "*** System restart required ***". apt history: 3 Dec 03:37 git; 4 Dec
+    03:50-03:51 util-linux (libmount1, libsmartcols1), libsqlite3-0, rsyslog, libnghttp2-14, libtiff6, libgpgme11t64,
+    libssl3t64/openssl -> **the clean 03:30-window restarts of 27 Nov - 4 Dec were Ubuntu's unattended upgrades
+    restarting services that use an updated library** (the review's question answered). The operator's `git pull`
+    brought the code to 8e41991 (46 files); the bot still runs the version loaded at its 4 Dec 03:51 restart until it
+    restarts again -> **pull + reboot** (below) installs C553 and the pending updates in one restart.
+  - **C553 (omega_v60_reconstructed.py):**
+    - `C524CrossVenue.months()` (+ `_months_safe()`; `status()['months']`): each calendar month's result from the
+      ledger's own `daily` record (each run's day_pnl / eq0, dated by its UTC day = the IST date at 06:00), compounded,
+      times any one-off cost booked between runs (`venue_moves`: 8 Oct 2026 Pi42 -> CoinDCX, $2.0761 = 0.2075% of
+      equity) -> the months chain to the equity exactly (`ties`, `gap`). After tax: C528_TAX_RATE (31.2%) on each
+      Indian tax year's net (Apr-Mar); a month's tax = the change in its year's bill (a losing month lowers it while the
+      year is in profit; a year in loss carries it forward, the 4-year limit not applied); `carried` shown.
+    - `move_venue` now records `frac` (its share of equity); `rebase` scales `venue_moves` costs by f (so a later
+      rebase leaves every month's % unchanged).
+    - Page: a section "Month by month, before and after tax" (`#s-months`) right under "Your money (your plan)";
+      `renderMonths(xv)`: month / before tax / after tax / profit, the month in progress "(so far, N days)", a
+      "since you started" row, a plain tax line, and a warning if the months ever miss the ledger.
+    - **The real ledger (logs, 4 Dec 20:17 IST):** Oct +3.22% / +2.22% (+$32.20, tax $10.05), Nov +3.07% / +2.11%
+      (+$31.67, $9.88), Dec 1-4 +0.41% / +0.28% (+$4.40, $1.37); since the start +6.83% / +4.70%; tax so far $21.30;
+      ties to $1,068.27 within $0.0001. **Reconciliation:** the reviews' October +3.43% / +3.44% was the daily runs
+      alone; +3.22% (= $1,032.20 / $1,000) includes the 8 Oct switch; November and December match the reviews.
+  - **Tests:** `omega_c553_test.py` (the real ledger, the tax-year logic incl. a loss year carried forward, the rebase,
+    the venue-move share and `one_offs`, the page in Chromium at 412 px: rows, words, no jargon, the one-off named only
+    when there is one, the mismatch warning, no JS errors). **Battery 68/68** on the first build (boot `OMEGA C553`);
+    after the last edit (the one-off cost named from the data, a division guard) the 43 tests that load the page or the
+    plan's ledger and the boot test were re-run: **44/44**.
+  - **Deploy (operator, Termius, any time except 05:30-06:30 IST):**
+    `sudo -u omega git -C /home/omega/omega pull` then `sudo reboot`; two minutes later
+    `sudo journalctl -u omega -b | grep -m1 "OMEGA C55"` (expect `OMEGA C553`),
+    `cat /var/run/reboot-required 2>/dev/null || echo "no reboot needed"`, `systemctl is-active omega cloudflared-quick`,
+    and the page's new address: `sudo journalctl -u cloudflared-quick | grep -o 'https://.*trycloudflare.com' | tail -1`.
 - **ROUND 27 (4 Dec 2026, runs ~14:30-14:45 IST; `reports/2026-12-04_round27_more_pairs_and_500.md`; pre-registered
   first: `research/r27_preregistration.md`, b198be7): THE OPERATOR ACCEPTED I5T-k1.5 (4 Dec, ~14:20). 15 × 12% CANNOT
   JOIN IT; THE BEST USE OF $500 MORE IS THE SAME PLAN AT $1,500 (THE OPERATOR DECIDES).**

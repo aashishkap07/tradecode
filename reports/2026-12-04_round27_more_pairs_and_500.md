@@ -169,6 +169,11 @@ Both exchanges had trouble this autumn: CoinDCX's futures went close-only for so
 - **No tax audit:** the turnover counted for speculative trades (the sum of the trades' profits and losses) stays far
   below the limits.
 
+**Your answer (4 Dec, ~21:09 IST): "yes , go with 1500 usdt for March".** Recorded: March starts at $1,500, deposited as
+**₹63,750 on each exchange** (₹1,27,500 in all). That is $750 on Delta and about 601 USDT on CoinDCX at its ₹106; the
+plan counts in rupees, so it is not 1,500 USDT. The pilot stays ₹8,500 each, the paper record stays at $1,000, and a
+partial pass at the go/no-go still means $500.
+
 ## 4. Also done today: the December refresh's item (b)
 
 The Binance book's research (`research/c493_target_probability.py`, crypto only, descriptive) needed the full Binance
