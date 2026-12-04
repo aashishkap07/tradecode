@@ -1,0 +1,60 @@
+ROUND 26: THE PLAN AS IT WOULD REALLY RUN -- STOPS ON BOTH EXCHANGES + A TRIM RULE + COINDCX ISOLATED (pre-registered: research/r26_preregistration.md)
+
+CHECK 1: Round 25 on its window (2024-10-01 -> 2026-09-30, Round 23's 63 coins, its saved CoinDCX rules, its own code); not on Delta's live list now: none
+                     avg            worst              low           after1       liq/yr    skip d/yr
+   X     +3.663/ +3.663  -1.436/ -1.436 +59.749/+59.749  +2.520/ +2.520   0.0/  0.0   0.0/  0.0
+   XQ    +3.663/ +3.663  -1.436/ -1.436  +5.022/ +5.022  +2.520/ +2.520   0.0/  0.0   0.0/  0.0
+   I2    +1.632/ +1.632  -7.566/ -7.566  -8.495/ -8.495  +1.123/ +1.123  18.2/ 18.2 206.3/206.3
+   I3T   +2.752/ +2.752  -4.062/ -4.062  +6.315/ +6.315  +1.893/ +1.893  10.1/ 10.1  70.8/ 70.8
+   I5T   +3.164/ +3.164  -1.279/ -1.279 -30.221/-30.221  +2.177/ +2.177   8.6/  8.6  20.7/ 20.7
+   (published/reproduced) exact: True
+
+THE COIN LIST (Round 23's rule, read 2026-12-04 06:47 UTC): 60 coins; vs Round 23's 63: +['ALLO', 'BLESS', 'DOGS', 'ETC', 'GALA', 'HANA', 'JTO', 'MEME', 'MMT', 'PIEVERSE', 'PIPPIN', 'RARE', 'SAHARA', 'SWARMS', 'VANA', 'WLFI'] -['ALT', 'ARC', 'AVAAI', 'DASH', 'DUSK', 'ETHFI', 'FIL', 'MASK', 'MOODENG', 'MUBARAK', 'OPN', 'PUMP', 'SIREN', 'SOPH', 'STBL', 'STX', 'TIA', 'WLD', 'ZRO']
+
+CoinDCX's rules re-read for 64 coins (60 of the list listed); combinations: 0.4%/1.0%/20x, 0.5%/1.0%/5x, 0.5%/1.0%/10x, 0.5%/1.0%/20x, 0.5%/1.0%/25x, 1.0%/1.0%/10x, 1.0%/1.0%/25x, 1.0%/1.5%/15x, 1.5%/1.5%/4x, 1.5%/1.5%/5x, 1.5%/1.5%/10x, 1.5%/1.5%/15x, 1.5%/1.5%/20x, 5.0%/1.5%/5x
+CHECK 2 X: sides6/legs6 (stops off, no trim) == sides5/legs5: OK (low 0.298067/0.298067, net 0.483863/0.483863, liqs 0/0)
+CHECK 2 XQ: sides6/legs6 (stops off, no trim) == sides5/legs5: OK (low -0.177142/-0.177142, net 0.483863/0.483863, liqs 0/0)
+CHECK 2 I3T: sides6/legs6 (stops off, no trim) == sides5/legs5: OK (low -0.077420/-0.077420, net 0.373399/0.373399, liqs 17/17)
+CHECK 2 I5T: sides6/legs6 (stops off, no trim) == sides5/legs5: OK (low 0.003499/0.003499, net 0.423821/0.423821, liqs 12/12)
+
+the 26 months done [83s]
+replay days: Round 23's 46 + Oct-Nov 2026: 24 with a held coin >= 30% in the XQ book (09 Oct, 10 Oct, 12 Oct, 26 Oct, 27 Oct, 29 Oct, 03 Nov, 06 Nov, 07 Nov, 09 Nov, 10 Nov, 11 Nov, 12 Nov, 13 Nov, 14 Nov, 15 Nov, 17 Nov, 18 Nov, 19 Nov, 23 Nov, 24 Nov, 25 Nov, 26 Nov, 30 Nov) + the paper's 6 -> 70 days
+minute data: 1550 series fetched [403s]
+minute check (stops off == minute_day5, XQ and I5T, six days): OK
+
+THE VARIANTS (10 x 10% + K6, costs x5; x1 = the expected case; constant quantity except X)
+          |  pre-tax     t   worst  down poorer | after T1   $/yr  x1 T1  Oct+Nov | liq/yr stop/yr trim/yr  skip bet max  >1.5x | replay low wiped liqs stops 10Oct25     E $
+X         |   +4.00%  7.36  -1.38%  6/26  29.8% |   +2.75%     +0 +3.36%   +4.64% |                  (constant dollar: Round 23 booking) | 
+I5T-k1.5  |   +3.62%  6.55  -1.47%  7/26  63.6% |   +2.49%    -31 +3.15%   +2.44% |    2.8     0.0    14.5   0.5   3.84x   0.9% |      47.7%     0    8     0   65.7%  -102.9
+I5T-k2    |   +3.68%  6.53  -1.47%  7/26  55.5% |   +2.53%    -26 +3.18%   +2.36% |    3.3     0.0     8.4   2.3   3.98x   2.3% |      32.2%     0    9     0   51.1%  -108.3
+I3T-k1.5  |   +3.55%  6.17  -1.94%  7/26  63.6% |   +2.44%    -37 +3.18%   +2.69% |    6.5     0.0    14.5   6.5   3.84x   0.9% |      52.4%     0   10     0   61.4%  -148.2
+I3T-k2    |   +3.33%  6.07  -2.22%  7/26  39.9% |   +2.29%    -55 +2.99%   +2.52% |    7.5     0.0     7.5  29.8   4.03x   1.9% |      30.6%     0   10     0   76.3%  -157.6
+XQS       |   +3.81%  6.84  -1.47%  6/26  31.3% |   +2.62%    -15 +3.28%   +3.96% |    0.0     0.5     8.4   0.0   3.88x   2.3% |      18.1%     0    0     1   55.2%  -181.5
+XQ        |   +4.00%  7.36  -1.38%  6/26 -17.7% |   +2.75%     +0 +3.36%   +4.64% |    0.0     0.0     0.0   0.0   7.52x   4.5% |     -21.8%     4    0     0   65.9%    +0.0
+XQ-stops  |   +3.75%  6.59  -1.94%  6/26  -1.2% |   +2.58%    -20 +3.24%   +3.99% |    0.0     1.9     0.0   0.0   6.13x   4.0% | 
+XQ-k2     |   +3.92%  7.19  -1.47%  6/26  59.7% |   +2.70%     -6 +3.35%   +3.97% |    0.0     0.0     8.4   0.0   3.88x   2.3% | 
+I5T       |   +3.50%  6.06  -3.14%  7/26   0.3% |   +2.41%    -41 +3.05%   +1.53% |    5.6     0.0     0.0  22.4   7.83x   5.3% |      -7.6%     1   12     0   60.3%  -133.4
+I3T       |   +3.08%  5.64  -2.44%  7/26  -7.7% |   +2.12%    -75 +2.79%   +1.06% |    7.9     0.0     0.0  67.6   8.03x   5.9% |     -14.7%     2   13     0   75.3%  -193.8
+   ($/yr = after tax against X; Oct+Nov = the two out-of-sample months, before tax; bet max = the largest bet against its target at a daily run, >1.5x = the share of pair-days above 1.5x; replay low = the poorer account's lowest minute as a share of the day's half)
+
+   I5T-k1.5: lowest replay day 2026-09-18; Oct-Nov replays' lowest 52.7%; poorer account's lowest daily point on 2026-09-18
+   I5T-k2: lowest replay day 2026-06-14; Oct-Nov replays' lowest 40.0%; poorer account's lowest daily point on 2026-06-14
+   I3T-k1.5: lowest replay day 2026-11-13; Oct-Nov replays' lowest 52.4%; poorer account's lowest daily point on 2026-11-13
+   I3T-k2: lowest replay day 2026-06-14; Oct-Nov replays' lowest 32.6%; poorer account's lowest daily point on 2025-10-24
+   XQS: lowest replay day 2026-09-20; Oct-Nov replays' lowest 39.7%; poorer account's lowest daily point on 2026-09-20
+   XQ: lowest replay day 2025-10-24; Oct-Nov replays' lowest -1.5%; poorer account's lowest daily point on 2025-10-24
+   I5T: lowest replay day 2025-10-24; Oct-Nov replays' lowest 33.9%; poorer account's lowest daily point on 2025-10-24
+   I3T: lowest replay day 2025-10-24; Oct-Nov replays' lowest 42.5%; poorer account's lowest daily point on 2025-10-24
+
+I5T-k1.5: USABLE AT A COST -- cost -31 $/yr after calibration (bar -30)  (cost after calibration -31 $/yr)
+     wobble: without BLESS worst -2.90% low 63.6%; without HANA worst -3.27% low 58.0%; without AIN worst -1.47% low 63.6%; without VANA worst -1.57% low 63.6%; without MEME worst -1.47% low 61.9%; floor $75k worst -1.47% low 63.6%; floor $150k worst -1.58% low 56.9%
+I5T-k2: FAIL -- list wobble holds  (cost after calibration -26 $/yr)
+     wobble: without BLESS worst -2.22% low 55.5%; without HANA worst -2.44% low 20.8%; without AIN worst -1.47% low 55.8%; without VANA worst -2.33% low 55.3%; without MEME worst -1.47% low 46.2%; floor $75k worst -1.47% low 57.0%; floor $150k worst -1.57% low 21.2%
+I3T-k1.5: FAIL -- list wobble holds; cost -37 $/yr after calibration (bar -30)  (cost after calibration -37 $/yr)
+     wobble: without HANA worst -2.65% low 52.5%; without BLESS worst -2.27% low 63.6%; without VANA worst -1.72% low 51.9%; without AIN worst -1.92% low 10.5%; without MEME worst -1.93% low 52.0%; floor $75k worst -2.81% low 49.3%; floor $150k worst -1.58% low 57.2%
+I3T-k2: FAIL -- poorer account >= 40%; list wobble holds; cost -55 $/yr after calibration (bar -30); poorer account 39.9% (bar 40%)  (cost after calibration -55 $/yr)
+     wobble: without BLESS worst -2.18% low 39.9%; without VANA worst -3.05% low 48.6%; without HANA worst -3.01% low 19.8%; without AIN worst -1.47% low 51.2%; without INIT worst -1.47% low 44.2%; floor $75k worst -3.36% low 51.2%; floor $150k worst -1.57% low 20.3%
+
+RESULT: the pick is I5T-k1.5 (USABLE AT A COST)
+
+[437s]

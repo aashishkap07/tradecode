@@ -1,0 +1,28 @@
+ROUND 19 (C537): WHEN, AND HOW OFTEN, THE RENT-GAP TRADE SHOULD DECIDE (pre-registered)
+
+coins: 48 (Pi42 lists it, Delta turnover >= $100k today, the same asset)
+
+rent - costs on $1,000 (price legs hedged, left out), 2024-10 .. 2026-09; venue pi42; Delta's hourly settlements NOT counted (the old rule)
+variant                             net/yr x1      t  rent/yr  costs/yr  entries  hold (median)  net/yr x5 | vs B0:  diff/yr      t  half-years +  last 6m  x5 >= B0  BAR
+B0  daily 00:30 UTC (live)            +108.0%  10.40  +111.7%      3.7%      174      17.5 days     +93.1% |    +0.0%    nan         0/4      +0.00%       yes  -  (Oct-Nov 2026 vs B0: $+0.00)
+F8  every 8 h                         +108.3%  10.64  +112.2%      3.8%      179      17.0 days     +93.0% |    +0.3%   0.29         3/4      +0.84%        no  fail  (Oct-Nov 2026 vs B0: $+0.00)
+W3  3-day window                      +112.0%  10.35  +118.8%      6.8%      315       9.0 days     +84.8% |    +4.0%   1.58         3/4      +6.26%        no  fail  (Oct-Nov 2026 vs B0: $+0.00)
+L1  latest day agrees                 +108.1%  10.42  +111.7%      3.6%      170      18.0 days     +93.5% |    +0.1%   0.88         2/4      -0.07%       yes  fail  (Oct-Nov 2026 vs B0: $+0.00)
+
+DESCRIPTIVE (no bar)
+  1. settlements where a held pair paid instead of earning (its gap ran the wrong way before the next decision):
+     B0  daily 00:30 UTC (live)     16.7% of held settlements, -14.4%/yr of capital
+     F8  every 8 h                  16.1% of held settlements, -13.1%/yr of capital
+     W3  3-day window               14.1% of held settlements, -11.5%/yr of capital
+     L1  latest day agrees          16.6% of held settlements, -14.3%/yr of capital
+  2. base rent, the median coin a year (+ = up-bettors pay): Delta +0.7%, Pi42/Binance +3.4%, the gap -0.6%; Delta dearer for up-bettors on 46% of 48 coins
+     Binance's default rent (0.01% a settlement on 8 h, 0.005% on 4 h, ~11%/yr) was the rate on 47% of its settlements; Delta's commonest rates: +0.0100% (20%), +0.0050% (10%), +0.3198% (0%)
+  3. persistence: this week's gap vs next week's, correlation 0.66 (25700 coin-days); next week, as a share of this week's gap (median), the same side:
+     gap   10%-20%  /yr:   4934 coin-days,   92% of it remains, same sign  92%
+     gap   20%-40%  /yr:   3881 coin-days,   94% of it remains, same sign  92%
+     gap   40%-80%  /yr:   3478 coin-days,   96% of it remains, same sign  93%
+     gap   80%+     /yr:   3821 coin-days,   86% of it remains, same sign  94%
+     a pair's median hold under the live rule: 18 days
+  4. settlements by hour of day (UTC): Delta 00h 26295, 01h 1098, 02h 1098, 03h 1098, 04h 8572, 05h 1098, 06h 1099, 07h 1099, 08h 26307, 09h 1099, 10h 1099, 11h 1099, 12h 8581, 13h 1099, 14h 1099, 15h 1099, 16h 26320, 17h 1099, 18h 1099, 19h 1099, 20h 8584, 21h 1099, 22h 1099, 23h 1099; Binance 00h 29248, 01h 298, 02h 298, 03h 298, 04h 14421, 05h 295, 06h 294, 07h 293, 08h 29249, 09h 296, 10h 295, 11h 294, 12h 14462, 13h 295, 14h 295, 15h 295, 16h 29269, 17h 298, 18h 297, 19h 294, 20h 14471, 21h 297, 22h 296, 23h 296
+
+PASSED: none -- the live rule (daily at 06:00 IST) stays
