@@ -215,6 +215,44 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **MONTHLY REVIEW FOR NOVEMBER + THE END-NOVEMBER CHECKS (routines fired 28 Nov and 1 Dec; the session was idle, both
+  done 4 Dec on the logs to 4 Dec 11:17 IST; `reports/2026-12-01_monthly_review.md`).**
+  - **The plan:** November **+3.07%** before tax (30 of 30 runs positive), +2.11% after; October +3.43%; 1-4 Dec +0.41%;
+    $1,068.27 on 4 Dec. G1 since 5 Oct +3.41% per 30 days (61 runs). Trades: 6 closes (BMT −1.01, MEME +3.73,
+    1MBABYDOGE −1.32, H +4.10, BILL +0.38, LIT +4.57), 6 opens (ALT, 1MBABYDOGE, BILL, AIN, JCT, ARIA); none since
+    23 Nov. 5 pairs each way, nothing capped, no close-only refusal. Even-outs 1 Nov $58.11 and 1 Dec $52.68, Delta →
+    CoinDCX.
+  - **Checks, all clean:** identity exact; rent recomputed 28 Nov $1.3423 (booked 1.34) and 4 Dec $1.2889 (1.29);
+    all 10 signals identical; CoinDCX stops by hand (ALT 28 Nov, STRK 4 Dec) at exactly 25.00% at ₹106; contract
+    sizes, fees, both rupee rates re-read; **G2 191/191 (4 Dec)**.
+  - **CoinDCX's own rupee rate went ₹102 → ₹106 per USDT on 21 Nov 2026 11:24 UTC** (public `conversions`; last
+    changed 26 May). C551 reads it live: dry orders sized at ₹106 since. Fixed the "fixed ₹102" text in
+    `omega_tax_statement.py` (`DCX_INR` 106, `DCX_INR_SINCE`) and in the tax opinion's facts.
+    - **OPEN for B3/B4:** how CoinDCX converts an OPEN position when the rate changes is not documented. Positions carry
+      `settlement_currency_avg_price`; ZebPay locks the rate at entry.
+    - C551's `_journal_close` scales the CoinDCX price result by conv1/conv0 (whole-position revaluation). **B3 should
+      book CoinDCX's own INR result** from `positions/transactions` ("amount", INR for INR futures). The pilot settles
+      the rule.
+    - Exposure is tiny today ($332 long vs $307 short on CoinDCX).
+  - **Moves ≥ 30% while held (1-minute marks, both exchanges):** ARIA +35% (23 Nov, its entry day), JCT +32.5% (1 Dec),
+    ARIA −30.6% (1 Dec), AIN −32.6% (3 Dec), **STRK +77.3% (3 Dec, short on CoinDCX; the largest in the paper record;
+    above +30% for 12 h)**.
+    - **Lowest accounts:** minute level 21 Nov-4 Dec, Delta ≥ 106.4%, CoinDCX ≥ 90.7% (3 Dec 19:15, STRK). Since 5 Oct
+      the lowest is still Delta 65% (5 Oct 05:33).
+    - No bet above 1.5× its target at any run since 20 Nov (ARIA peak 1.23× on 28 Nov).
+  - **Hourly on Delta in November:** BLUR, INIT, IRYS, ME, MOVE, SOPH, VANA (MEME 2-3 Dec; EVAA now 1 h). None held.
+  - **Restarts 27 Nov 03:42, 2 Dec 03:33, 3 Dec 03:37, 4 Dec 03:50 + 03:51:** all clean SIGTERM in the update window. The
+    operator is asked for `cat /var/run/reboot-required` and the apt history.
+  - **Copies:** since 6/8 Oct 8 h −$14.96, 3-day −$1.30, 15 × 12% +$26.07. November alone −1.74 / +2.69 / +17.64
+    (history +2.90 / +6.40 / +29.40); October was distorted by the C549 bug.
+  - **Experiments:** C521 November +4.0%, December −6.0% so far ($489.70). The six are still frozen (files last 23 Oct).
+  - **Tax:**
+    - no CBDT/court/ITAT change; Budget 2027 proposals only (BWA 21-23 Nov; think-tank 28 Nov); the opinion holds.
+    - **Statement edition 5** (cut-off 4 Dec): turnover ₹38,925, gross ₹6,216, expenditure ₹397, **net ₹5,818**
+      (October ₹2,874, November ₹2,660, December ₹284); net + open ₹24 = the ledger's ₹5,842 since 9 Oct; box =
+      section 3 = section 12 = .json. Tests c544 and c545 pass.
+  - **Container note:** the session's container was reset while idle (the scratch caches are gone; Python packages
+    re-installed). The December refresh rebuilds its data.
 - **ROUND 25 (20 Nov 2026 ~12:00 IST, research only): COINDCX'S RUPEE FUTURES ARE ISOLATED-ONLY -- NO ISOLATED DESIGN
   PASSES; AND REAL (CONSTANT-QUANTITY) ACCOUNTS DRIFT FAR MORE THAN THE RESEARCH SHOWED.**
   - **The facts:** the operator's app screenshots: CoinDCX 10:53 IST, INR futures "Isolated", *"Cross margin mode is

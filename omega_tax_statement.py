@@ -25,8 +25,10 @@ naming who closes each open item (section 13). Identity (name, PAN, account IDs)
 server (data/tax/taxpayer.json, chmod 600, never in git): the copy written there is in full; any copy written
 elsewhere is masked.
 
-Rupees: Delta India settles at a fixed Rs 85 per dollar and CoinDCX at Rs 102 per USDT. Live legs are matched in rupees
-(the CoinDCX leg's USDT size = the Delta leg's dollars x 85/102), so a pair's rupee figures are its dollar figures x 85.
+Rupees: Delta India settles at a fixed Rs 85 per dollar; CoinDCX at its own rate per USDT, which it sets and may change
+"due to extreme market movements" (Rs 102 from 26 May 2026, Rs 106 since 21 Nov 2026 11:24 UTC). Live legs are matched
+in rupees (the CoinDCX leg's USDT size = the Delta leg's dollars x 85 / CoinDCX's rate on that order), so a pair's rupee
+figures are its dollar figures x 85.
 The paper ledger's legs are equal in dollars; the statement converts them as if rupee-matched (x 85 throughout).
 Tax: the opinion in reports/2026-10-09_tax_opinion.md -- speculative business income (ITR-3, Schedule BP), both legs of
 both exchanges netted in the year, no TDS, never the VDA schedule. Not a registered CA's certificate.
@@ -36,7 +38,10 @@ import os, re, sys, json, csv, argparse, datetime as dt
 IST = 19800
 TAX = 0.312
 DELTA_INR = 85.0          # Delta India's fixed rate (public /v2/settings: fiat_to_usd.asset_to_fiat_value = 85, 9 Oct 2026)
-DCX_INR = 102.0           # CoinDCX's fixed rate for INR-margined futures (its support page, 8 Oct 2026)
+DCX_INR = 106.0           # CoinDCX's rate for INR-margined futures as last read (its public conversions endpoint):
+                          # Rs 102 from 26 May 2026, Rs 106 since 21 Nov 2026. Text only: the paper converts at Delta's
+                          # Rs 85 throughout; live, each CoinDCX order carries its own rate (C551)
+DCX_INR_SINCE = '21 Nov 2026'
 BIZ_CODE = '21009'        # ITR business code "Speculative trading" (added for AY 2025-26; confirmed each year in the utility)
 BOOKS_INCOME = 250000     # 2025 Act s.62 / Rule 46 (1961 Act s.44AA(2)): books compulsory for an individual whose business
 BOOKS_TURNOVER = 2500000  # income > Rs 2.5 lakh or turnover > Rs 25 lakh in any of the three preceding years
@@ -575,8 +580,8 @@ def write(d, o, ty, live, inr, outdir, edition, asof, profile=None, taxpayer=Non
       "is credited in rupees, and withdrawals are in rupees. **No crypto-asset is ever bought, held or transferred** "
       "by the assessee.")
     w(f"- **Exchanges:** Delta Exchange India (settles at a fixed ₹{DELTA_INR:.0f} per dollar of contract value) and "
-      f"CoinDCX INR-margined futures (fixed ₹{DCX_INR:.0f} per USDT). The two legs of each pair are sized to equal "
-      "rupee value.")
+      f"CoinDCX INR-margined futures (quoted in USDT, converted at CoinDCX's own rate: ₹{DCX_INR:.0f} per USDT since "
+      f"{DCX_INR_SINCE}, ₹102 before; CoinDCX may change it). The two legs of each pair are sized to equal rupee value.")
     w("- **Head of income:** profits and gains of business — **speculative business** (a transaction settled other than "
       "by delivery; 1961 Act s.43(5), 2025 Act s.66(31)). Taxed at the slab rate; both exchanges' results are netted "
       "within the year; a loss can be set off only against speculative profit and carried forward 4 years if the "

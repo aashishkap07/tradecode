@@ -21,7 +21,10 @@ the time line accordingly".
 - **The trade:** two opposite positions in the same coin, on two Indian exchanges:
   - **Delta Exchange India:** futures margined and settled in rupees;
   - **CoinDCX:** INR-margined futures. The contracts are quoted in USDT, but your margin and profit or loss are in rupees
-    at CoinDCX's fixed Rs 102 rate.
+    at CoinDCX's own rate (Rs 102 when this was written; Rs 106 since 21 Nov 2026). CoinDCX's documentation says it
+    "notionally converts INR to USDT & vice-versa at this conversion rate": a book-keeping step, no USDT is ever
+    credited to you. *(Note of 4 Dec 2026: the opinion below is unchanged by the new rate; see
+    `reports/2026-12-01_monthly_review.md`.)*
 - **How it works:**
   - you never buy, hold or receive a coin;
   - positions last days or weeks and are closed for cash;
