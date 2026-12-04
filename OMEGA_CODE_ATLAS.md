@@ -215,6 +215,48 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **THE DECEMBER REFRESH + ROUND 26 (routine fired 2 Dec; run 4 Dec; `reports/2026-12-02_december_refresh.md`;
+  pre-registered first: `research/r26_preregistration.md`, 64ff669): ONE DESIGN IS "USABLE AT A COST" -- I5T-k1.5.
+  THE OPERATOR DECIDES (my recommendation: accept).**
+  - **Data:** 2024-10-01 → 2026-11-30, re-fetched (the container had been reset). The coin list was re-picked by
+    Round 23's rule (60 coins; adds BLESS, HANA, VANA, MEME…; drops ALT, ARC…), saved in `research/r26_round26.json`.
+  - **Checks:**
+    - Round 25 reproduced EXACTLY on its window with re-fetched data (all five designs).
+    - `sides6`/`legs6`/`minute_day6` with the switches off == Round 25's functions (X, XQ, I3T, I5T).
+    - The minute check OK.
+  - **Round 26** (`research/r26_round26.py`: Round 25's engine + C550's stops on both exchanges at 25% of the CURRENT
+    half + a trim at the 06:00 run when a pair's larger leg passes k × 10% of equity):
+
+    | design | after tax vs X ($/yr) | poorer account's low | replays low | liquidations/yr | verdict |
+    |---|---|---|---|---|---|
+    | **I5T-k1.5** | **−30.9** | **63.6%** (wobble ≥ 56.9%) | 47.7%, no wipe | 2.8 | **USABLE AT A COST** (bar −30) |
+    | I5T-k2 | −26 | 55.5% (HANA out 20.8%) | 32.2% | 3.3 | FAIL |
+    | I3T-k1.5 | −37 | 63.6% (AIN out 10.5%) | 52.4% | 6.5 | FAIL |
+    | I3T-k2 | −55 | 39.9% | 30.6% | 7.5 | FAIL |
+
+    - Information: XQ (cross, no protection, real booking) −17.7% with 4 replay days wiped; **XQ + trim (k = 2) alone
+      59.7% for −$6/yr**; XQ + stops only −1.2%; XQS 31.3%.
+    - **The trim does the work; the stops never fired for I5T-k1.5.**
+    - I5T-k1.5's liquidations: 10 Oct 2025 (SOLV, SWARMS, GRIFFAIN longs); AKE short on 18 Sep, 6 Nov and 13 Nov 2026.
+      Oct + Nov 2026 +2.44%.
+  - **The rest:**
+    - **(a)** plan research +4.00% before tax / +2.75% after (×5), +3.36% after at ×1; the paper's Oct/Nov are inside
+      the range (50th / 46th percentile); edge not fading (gap +68 pts/yr, t 3.2); C547 line median +499% fixed size /
+      +446% real; ZebPay's API answers 403 (not compared).
+    - **(b)** the Binance book's research: the corpus download is restarted; result in the 1 Jan review.
+    - **(c)** N2, N2+N3, K4 forward: not admitted.
+    - **(e)** `c537_timing.py` switched to the C549 rule (`C537_OLD_RULE=1` gives the old), with a CoinDCX option
+      (`C537_VENUE`) and L1: F8 +1.3%/yr (t 2.35), W3 +6.5% (fails at ×5), L1 0 → **B0 stays**.
+    - **(f)** b15 +$21.82/month on history but −61% poorer account → stays a copy.
+    - **(g)** S80 fails.
+    - **(h)** T1 +3.02% / T2 −0.26% / both −3.99% (no cap); with K6 +2.75% / −1.44%.
+    - **(i)** C521 −2.1% since 2 Oct; its rent accrual is live (the C549 bug cannot occur); no second-strategy test
+      before March.
+  - **C552 (4 Dec, pushed, not yet deployed):** `C538TestRule.RULES` history figures from the re-run (f8 1.07/65,
+    w3 5.64/65, b15 21.82/85); the page says the December check found neither timing rule beats the daily one;
+    `omega_c538_test.py` updated (all pass, page check with Playwright).
+  - **Routine B3 (15 Dec) updated:** build I5T-k1.5 if the operator accepts. If unanswered: ask, and build the parts
+    every option needs. If no: the options.
 - **MONTHLY REVIEW FOR NOVEMBER + THE END-NOVEMBER CHECKS (routines fired 28 Nov and 1 Dec; the session was idle, both
   done 4 Dec on the logs to 4 Dec 11:17 IST; `reports/2026-12-01_monthly_review.md`).**
   - **The plan:** November **+3.07%** before tax (30 of 30 runs positive), +2.11% after; October +3.43%; 1-4 Dec +0.41%;

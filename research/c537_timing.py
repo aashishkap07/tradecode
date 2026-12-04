@@ -12,7 +12,7 @@ One settlement-level simulator for every variant, on an hourly clock:
 - costs per entry and exit of both legs (Pi42 0.10% x 1.18 + 0.02%, Delta 0.05% x 1.18 + 0.02%), x1 and x5;
 - $1,000, whole Delta contracts at the day's price; price legs left out (hedged; daily data only).
 """
-import os, sys, io, json, math, datetime as dt, contextlib
+import os, sys, io, json, math, bisect, datetime as dt, contextlib
 import numpy as np, requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,22 +20,32 @@ sys.path.insert(0, HERE)
 import c524_xvenue as X
 import c531_split_600 as S
 
+if os.environ.get('C537_END'):                     # the December 2026 refresh: data through November
+    X.END = int(dt.datetime.strptime(os.environ['C537_END'], '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp())
+VENUE = os.environ.get('C537_VENUE', 'pi42')      # 'coindcx': the plan's venue since C542 (8 Oct 2026)
+C549_HOURLY = not os.environ.get('C537_OLD_RULE')  # C549 (1 Nov 2026): Delta's temporary hourly settlements counted
 H = 3600
 CAP = 1000.0
 GST = 0.18
-COST_P = 0.0010 * 1.18 + 0.0002
+COST_P = (0.0005 * 1.18 + 0.0002) if VENUE == 'coindcx' else (0.0010 * 1.18 + 0.0002)
 COST_D = 0.0005 * 1.18 + 0.0002
 OUT = {}
 
 
 def delta_events(recs, iv_now):
-    """{hour: rate as a fraction} at Delta's exchange hours (the same rule as X.delta_daily_funding)"""
+    """{hour: rate as a fraction} at Delta's exchange hours (the same rule as X.delta_daily_funding). C549 (switched
+    on in the December 2026 refresh; C537_OLD_RULE=1 gives the rule before): Delta also settles HOURLY during a
+    squeeze; a settlement happened at an hour whose rate differs from the hour before, or that lies between two such
+    changes off the timetable at most 4 hours away each side; an hourly reading today is taken as a 4-hour coin"""
     v = dict(recs)
     hrs = iv_now // 3600
+    if C549_HOURLY and hrs < 4:
+        hrs = 4
     ts = sorted(v)
     blocks, ev = {}, {}
     for t in ts:
         blocks.setdefault((t - X.START) // (30 * X.DAY), []).append(t)
+    moved = lambda t: (t - 3600) in v and v[t] != v[t - 3600]
     for b, tt in blocks.items():
         h_iv = hrs
         if hrs == 4:
@@ -43,8 +53,13 @@ def delta_events(recs, iv_now):
             ch8 = sum(1 for t in tt if (t // 3600) % 8 == 0 and (t - 3600) in v and v[t] != v[t - 3600])
             if ch4 == 0 and ch8 > 0:
                 h_iv = 8
+        off = [t for t in tt if (t // 3600) % h_iv and moved(t)] if C549_HOURLY else []
         for t in tt:
-            if (t // 3600) % h_iv == 0:
+            ok = (t // 3600) % h_iv == 0
+            if not ok and off:
+                i = bisect.bisect_right(off, t)
+                ok = moved(t) or (0 < i < len(off) and t - off[i - 1] <= 4 * 3600 and off[i] - t <= 4 * 3600)
+            if ok:
                 ev[t // H] = v[t] / 100.0
     return ev
 
@@ -52,8 +67,11 @@ def delta_events(recs, iv_now):
 def build(cache, pdir):
     with contextlib.redirect_stdout(io.StringIO()):
         prods, res = X.load(cache)
-    uni = json.load(open(os.path.join(pdir, 'pi42_universe.json')))
-    pi42 = set(uni['both'])
+    if VENUE == 'coindcx':                          # CoinDCX's rupee list (the G2 check's 191 coins)
+        pi42 = set(json.load(open(os.path.join(HERE, 'c541_coindcx', 'dcx_check.json'))))
+    else:
+        uni = json.load(open(os.path.join(pdir, 'pi42_universe.json')))
+        pi42 = set(uni['both'])
     tk = {t['symbol']: t for t in requests.get(X.DELTA + '/v2/tickers', params=dict(contract_types='perpetual_futures'),
                                                timeout=30).json()['result']}
     liq = {c for c in prods if float((tk.get(prods[c]['sym']) or {}).get('turnover_usd') or 0) >= 100000}
@@ -92,7 +110,7 @@ def build(cache, pdir):
                 tov={c: tov[c] for c in allow})
 
 
-def simulate(B, freq=24, win=7, enter=0.20, exit_=0.10, maxp=10, size=0.10, cost_mult=1.0, stats=False):
+def simulate(B, freq=24, win=7, enter=0.20, exit_=0.10, maxp=10, size=0.10, cost_mult=1.0, stats=False, latest=False):
     allow, h0, fD, fB, cD, cB, px, cv = (B[k] for k in ('allow', 'h0', 'fD', 'fB', 'cD', 'cB', 'px', 'cv'))
     nh, k = fD.shape
     sp = fD - fB
@@ -132,6 +150,9 @@ def simulate(B, freq=24, win=7, enter=0.20, exit_=0.10, maxp=10, size=0.10, cost
         room = maxp - len(held)
         if room > 0:
             cand = [j for j in range(k) if j not in held and okw[j] and abs(s[j]) >= enter]
+            if latest and h + 1 - 24 >= 0:            # L1: the latest 24 h's gap must have the 7-day average's sign
+                s1 = csum[h + 1] - csum[h + 1 - 24]
+                cand = [j for j in cand if np.sign(s1[j]) == np.sign(s[j]) and s1[j] != 0]
             cand.sort(key=lambda j: -abs(s[j]))
             day = ((h + h0) * H) // X.DAY * X.DAY
             for j in cand:
@@ -174,7 +195,7 @@ def halves(days, x):
 def main(cache, pdir):
     print("ROUND 19 (C537): WHEN, AND HOW OFTEN, THE RENT-GAP TRADE SHOULD DECIDE (pre-registered)\n")
     B = build(cache, pdir)
-    print(f"coins: {len(B['allow'])} (Pi42 lists it, Delta turnover >= $100k today, the same asset)"
+    print(f"coins: {len(B['allow'])} ({'CoinDCX' if VENUE == 'coindcx' else 'Pi42'} lists it, Delta turnover >= $100k today, the same asset)"
           + (f"; SENSITIVITY: the {os.environ['C537_DROP_LOW']} quietest dropped" if os.environ.get('C537_DROP_LOW') else '') + "\n")
     V = [('B0  daily 00:30 UTC (live)', {}),
          ('F8  every 8 h', dict(freq=8)), ('F4  every 4 h', dict(freq=4)), ('F1  every hour', dict(freq=1)),
@@ -183,29 +204,39 @@ def main(cache, pdir):
          ('N15 enter at 15%/yr', dict(enter=0.15)), ('N30 enter at 30%/yr', dict(enter=0.30)),
          ('W3  3-day window', dict(win=3)), ('W14 14-day window', dict(win=14)),
          ('P15 15 pairs x 6.67%', dict(maxp=15, size=0.10 * 10 / 15))]
+    if os.environ.get('C537_REFRESH'):              # the December 2026 refresh (research/r26_preregistration.md (e))
+        V = [V[0], V[1], V[9], ('L1  latest day agrees', dict(latest=True))]
     R = {}
     for cm in (1.0, 5.0):
         for name, kw in V:
             R[(name, cm)] = simulate(B, cost_mult=cm, **kw)
     b1, b5 = R[(V[0][0], 1.0)], R[(V[0][0], 5.0)]
-    print("rent - costs on $1,000 (price legs hedged, left out), 2024-10 .. 2026-09")
+    print(f"rent - costs on $1,000 (price legs hedged, left out), 2024-10 .. {dt.datetime.utcfromtimestamp(X.END - X.DAY):%Y-%m}; "
+          f"venue {VENUE}; Delta's hourly settlements {'counted (C549)' if C549_HOURLY else 'NOT counted (the old rule)'}")
     print(f"{'variant':34} {'net/yr x1':>10} {'t':>6} {'rent/yr':>8} {'costs/yr':>9} {'entries':>8} {'hold (median)':>14} "
           f"{'net/yr x5':>10} | vs B0: {'diff/yr':>8} {'t':>6} {'half-years +':>13} {'last 6m':>8} {'x5 >= B0':>9}  BAR")
     for name, kw in V:
         r1, r5 = R[(name, 1.0)], R[(name, 5.0)]
         d = r1['daily'] - b1['daily']
         dh = halves(r1['days'], d)
+        mo = np.array([dt.datetime.utcfromtimestamp(int(x_)).strftime('%Y-%m') for x_ in r1['days']])
+        e_ = dt.datetime.utcfromtimestamp(X.END - X.DAY)
+        m6 = (e_.year * 12 + e_.month - 6)
+        first6 = f"{m6 // 12}-{m6 % 12 + 1:02d}"
+        last6 = float(d[mo >= first6].sum())                   # the last 6 calendar months before END
+        on = float(d[(mo >= '2026-10') & (mo <= '2026-11')].sum())
         dt_ = X.hac_t(d) if name != V[0][0] else float('nan')
         passed = (name != V[0][0] and d.mean() * 365 >= 0.03 and dt_ >= 2.5 and sum(1 for v in dh if v > 0) >= 3
-                  and dh[-1] > 0 and r5['net'] >= b5['net'])
+                  and last6 > 0 and r5['net'] >= b5['net'])
         OUT[name] = dict(net1=r1['net'], t1=r1['t'], rent=r1['rent'], cost=r1['cost'], entries=r1['entries'],
                          hold_med_h=r1['hold_med_h'], net5=r5['net'], diff=float(d.mean() * 365), diff_t=dt_,
-                         diff_halves=dh, passed=bool(passed), neg_rent=r1['neg_rent'], neg_share=r1['neg_share'])
+                         diff_halves=dh, last6=last6, last6_from=first6, oct_nov=on, passed=bool(passed),
+                         neg_rent=r1['neg_rent'], neg_share=r1['neg_share'])
         hold = f"{r1['hold_med_h'] / 24:.1f} days" if r1['hold_med_h'] else '-'
         print(f"{name:34} {100 * r1['net']:+9.1f}% {r1['t']:6.2f} {100 * r1['rent']:+7.1f}% {100 * r1['cost']:8.1f}% "
               f"{r1['entries']:8d} {hold:>14} {100 * r5['net']:+9.1f}% | {100 * d.mean() * 365:+7.1f}% "
-              f"{dt_:6.2f} {sum(1 for v in dh if v > 0):>9}/4    {100 * dh[-1]:+7.2f}% {('yes' if r5['net'] >= b5['net'] else 'no'):>9}  "
-              f"{'PASS' if passed else ('-' if name == V[0][0] else 'fail')}")
+              f"{dt_:6.2f} {sum(1 for v in dh if v > 0):>9}/4    {100 * last6:+7.2f}% {('yes' if r5['net'] >= b5['net'] else 'no'):>9}  "
+              f"{'PASS' if passed else ('-' if name == V[0][0] else 'fail')}  (Oct-Nov 2026 vs B0: ${on * CAP:+.2f})")
     print("\nDESCRIPTIVE (no bar)")
     print("  1. settlements where a held pair paid instead of earning (its gap ran the wrong way before the next decision):")
     for n in (V[0][0], V[1][0], V[2][0], V[3][0]):
@@ -270,6 +301,7 @@ def main(cache, pdir):
     passed = [n for n in OUT if not n.startswith('_') and OUT[n].get('passed')]
     print(f"\nPASSED: {', '.join(passed) if passed else 'none -- the live rule (daily at 06:00 IST) stays'}")
     tag = ('_drop%s' % os.environ['C537_DROP_LOW']) if os.environ.get('C537_DROP_LOW') else ''
+    tag += os.environ.get('C537_TAG', '')
     json.dump(OUT, open(os.path.join(HERE, f'c537_timing{tag}.json'), 'w'), indent=1, default=float)
 
 
