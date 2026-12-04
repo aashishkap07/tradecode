@@ -247,6 +247,12 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     flushes the ruleset if that service ever restarts; Oracle's rules are iptables, and the cloud security list blocks
     8138 anyway), then `sudo apt update` + `sudo NEEDRESTART_MODE=a apt upgrade -y`, the checks, a reboot only if asked.
     Monthly from the 1 Jan review.
+  - **Applied 4 Dec ~23:55 IST** (the operator's 23:59 screenshot): all set up; initramfs regenerated for 7.0.0-1017
+    ("System running in EFI mode, skipping" is the ARM/EFI norm); needrestart restarted multipathd, packagekit, polkit,
+    rpcbind, ssh, udisks2 -- not omega or cloudflared-quick; deferred to the next reboot: dbus, systemd-logind,
+    ModemManager, unattended-upgrades (the nightly security run starts a fresh process, so it is unaffected); the
+    operator's own session (apt, sshd, user systemd) on old binaries until they log out. Then nftables inactive, omega
+    and cloudflared-quick active, no reboot needed.
   - **Checked on the pushed ledger with the C553 code:** months as below, ties (gap $0.0000); identity start 1000 + rent
     82.5996 + price -0.7986 - fees 10.5298 - transfer fees 3.00 = 1068.2712 = equity; sides Delta $587.53 + CoinDCX
     $480.74; the page's tax so far $21.30 = ₹1,810 vs the statement's (edition 5) ₹1,815 on ₹5,818: the page's ₹5,803 =
