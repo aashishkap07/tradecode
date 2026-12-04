@@ -228,9 +228,19 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
   - **The server's outputs (read-only):** "*** System restart required ***". apt history: 3 Dec 03:37 git; 4 Dec
     03:50-03:51 util-linux (libmount1, libsmartcols1), libsqlite3-0, rsyslog, libnghttp2-14, libtiff6, libgpgme11t64,
     libssl3t64/openssl -> **the clean 03:30-window restarts of 27 Nov - 4 Dec were Ubuntu's unattended upgrades
-    restarting services that use an updated library** (the review's question answered). The operator's `git pull`
-    brought the code to 8e41991 (46 files); the bot still runs the version loaded at its 4 Dec 03:51 restart until it
-    restarts again -> **pull + reboot** (below) installs C553 and the pending updates in one restart.
+    restarting services that use an updated library** (the review's question answered). The operator's `git pull` at
+    ~20:51 brought the code to 8e41991 and **they restarted the bot then: `OMEGA C552` from 20:51:25 to 23:13:40** (the
+    logs; this entry first said C552 was not running -- corrected).
+  - **C553 DEPLOYED 4 Dec 23:14:30 IST with the reboot** (the operator's 23:16 screenshot + the 23:17 logs push): kernel
+    7.0.0-1017-oracle (was 1016), "no reboot needed", `omega` and `cloudflared-quick` active, `OMEGA C553`; remote
+    control "TOKEN REQUIRED"; C534 506 CoinDCX rupee perps, no held coin missing; C540 Delta empty, CoinDCX ₹0.07, Pi42
+    ₹0 (its key is still configured: optional delete); C550 dry book rebuilt its 10 pairs (rupee parity within ₹7) and
+    its stops, live blocked by the lock. Login screen: 27 non-security updates waiting (`apt list --upgradable` asked
+    for, optional), 3 ESM Apps updates (Ubuntu Pro, optional), Ubuntu 26.04.1 offered -- **not before March**.
+  - **Checked on the pushed ledger with the C553 code:** months as below, ties (gap $0.0000); identity start 1000 + rent
+    82.5996 + price -0.7986 - fees 10.5298 - transfer fees 3.00 = 1068.2712 = equity; sides Delta $587.53 + CoinDCX
+    $480.74; the page's tax so far $21.30 = ₹1,810 vs the statement's (edition 5) ₹1,815 on ₹5,818: the page's ₹5,803 =
+    ₹5,818 - ₹39 (the paper result before the journal began, 9 Oct) + ₹24 (open positions, unrealised).
   - **C553 (omega_v60_reconstructed.py):**
     - `C524CrossVenue.months()` (+ `_months_safe()`; `status()['months']`): each calendar month's result from the
       ledger's own `daily` record (each run's day_pnl / eq0, dated by its UTC day = the IST date at 06:00), compounded,
