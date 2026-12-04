@@ -237,6 +237,16 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     ₹0 (its key is still configured: optional delete); C550 dry book rebuilt its 10 pairs (rupee parity within ₹7) and
     its stops, live blocked by the lock. Login screen: 27 non-security updates waiting (`apt list --upgradable` asked
     for, optional), 3 ESM Apps updates (Ubuntu Pro, optional), Ubuntu 26.04.1 offered -- **not before March**.
+  - **The operator's `apt list --upgradable` (4 Dec 23:44):** 29 packages, all noble-updates (no noble-security):
+    systemd family 255.4-1ubuntu8.18 -> .19 (libsystemd0, libsystemd-shared, libnss-systemd, libpam-systemd, systemd,
+    systemd-dev, systemd-sysv, systemd-resolved, systemd-timesyncd, udev, libudev1), apparmor + libapparmor1
+    (0ubuntu0.24.04.9), nftables + libnftables1 (1.0.9-1ubuntu0.2), cloud-init 26.2, open-iscsi + libopeniscsiusr
+    (2.1.9-3ubuntu5.5), snapd 2.78, GLib 2.80.0-6ubuntu3.10 (4 packages), tmux, distro-info (+python3), ubuntu-pro-client
+    (+l10n) 38, open-vm-tools. Nothing for Python, the bot's venv, OpenSSL or cloudflared. **Advice: apply once before
+    B3 (15 Dec) at a quiet hour** -- `systemctl is-active nftables` first (expect inactive: Ubuntu's nftables.conf
+    flushes the ruleset if that service ever restarts; Oracle's rules are iptables, and the cloud security list blocks
+    8138 anyway), then `sudo apt update` + `sudo NEEDRESTART_MODE=a apt upgrade -y`, the checks, a reboot only if asked.
+    Monthly from the 1 Jan review.
   - **Checked on the pushed ledger with the C553 code:** months as below, ties (gap $0.0000); identity start 1000 + rent
     82.5996 + price -0.7986 - fees 10.5298 - transfer fees 3.00 = 1068.2712 = equity; sides Delta $587.53 + CoinDCX
     $480.74; the page's tax so far $21.30 = ₹1,810 vs the statement's (edition 5) ₹1,815 on ₹5,818: the page's ₹5,803 =
