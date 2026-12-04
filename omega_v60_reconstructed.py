@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C551'
+_OMEGA_VERSION = 'C552'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -24582,10 +24582,11 @@ class C538TestRule(C524CrossVenue):
     left out of the comparison: each is compared as equity + transfer fees).
     THE SCOREBOARD: once a day, after the 00:30 UTC (06:00 IST) runs, when all three ledgers
     are counted at the same moment and the same prices -- the only fair moment. History says
-    what to expect (research/c537_timing.py, rolling windows on $1,000): f8 +$2.90 a month
-    ahead, ahead in 82% of 30-day windows; w3 +$6.40 a month ahead, ahead in only 62% (it
-    swings from -$2.70 to +$23.50). The 2 December refresh decides on history plus these
-    months, at the pre-registered bar.
+    what to expect (research/c537_timing.py, rolling windows on $1,000; C552: the December 2026
+    re-run with C549's rule on CoinDCX's coins): f8 +$1.07 a month ahead, ahead in 65% of 30-day
+    windows; w3 +$5.64 a month ahead, ahead in 65% (it swings from -$9.84 to +$36.85). The
+    December refresh (run 4 Dec 2026) found that neither passes the pre-registered bar: the daily
+    rule stays and the copies keep running.
 
     C541 adds a third copy, dx: the same daily rule with CoinDCX in Pi42's place (round 21,
     research/c541_preregistration.md and c541_coindcx.txt). Pi42's trading gateway refused every
@@ -24598,12 +24599,15 @@ class C538TestRule(C524CrossVenue):
     the difference live, scored like the others."""
 
     RULES = {
+        # C552 (the December 2026 refresh, research/c537_timing_dec2026.txt and r26_refresh_items.txt): Round 19 re-run
+        # with Delta's hourly settlements counted (C549), on CoinDCX's 60 coins, 2024-10 .. 2026-11, rolling 30-day
+        # windows on $1,000 -- was f8 $2.90 / 82%, w3 $6.40 / 62% (Pi42's coins, before C549). Neither passes the bar.
         'f8': dict(name='Checks every 8 hours', short='every 8 h', win=7, hours=(0, 8, 16),
                    plain='decides at 06:00, 14:00 and 22:00 IST instead of once a day',
-                   month=2.90, ahead=82),
+                   month=1.07, ahead=65),
         'w3': dict(name='Uses a 3-day average', short='3-day avg', win=3, hours=(0,),
                    plain='judges each gap on its last 3 days instead of 7',
-                   month=6.40, ahead=62),
+                   month=5.64, ahead=65),
         # C541 (round 21, research/c541_coindcx.txt): the same rule with CoinDCX in Pi42's place -- its
         # coins (69 vs 50 at today's turnover) and its fee (0.05% + GST vs 0.10% + GST). On history
         # +62.5%/yr vs +48.7%, worst month -2.2% vs -3.3%; ahead in 22 of 24 months, +$11.40 a month.
@@ -24614,9 +24618,11 @@ class C538TestRule(C524CrossVenue):
         # (+$243/yr after tax over 10 x 10%), but the 20-pair runs showed one coin's one-day jump (BLESS +530%,
         # 15 Oct 2025) can empty an account, and the list checks caught it only by which coins were held.
         # So it runs here, beside the plan, not in it: +$29.40 a month before tax on history, ahead 19 of 24.
+        # C552 (December 2026 refresh, 26 months to November, the 60-coin list): +$21.82 a month, ahead 22 of 26; its
+        # poorer account fell below zero (BLESS) -- it stays a copy.
         'b15': dict(name='15 pairs of 12%', short='15 x 12%', win=7, hours=(0,), pairs=15, size=0.12,
                     plain='holds up to 15 pairs at 12% a leg instead of 10 pairs at 10%',
-                    month=29.40, ahead=79),
+                    month=21.82, ahead=85),
     }
 
     def __init__(self, bot, key):
@@ -47331,12 +47337,12 @@ function renderTests(d,xv){
     h+='<div class="s"><b>'+t.name+'</b> — '+t.plain+'.'+what+' '+t.n+' pairs, '+(t.same===null?'':t.same+' the same as yours')+'.'+
       (t.week!==null&&t.week!==undefined?' <span class="muted">Last 7 days: '+ahead(t.week)+'.</span>':'')+'</div>'});
   var f8=T.filter(function(t){return t.key==='f8'})[0],w3=T.filter(function(t){return t.key==='w3'})[0],dx=T.filter(function(t){return t.key==='dx'})[0];
-  if(f8||w3)h+='<div class="s muted">How to read it: a few days mean little. In two years of past data, '+
+  if(f8||w3)h+='<div class="s muted">How to read it: a few days mean little. In 26 months of past data (to November 2026), '+
     (f8?'checking every 8 hours came out ahead by about '+m2(f8.month)+' a month (ahead in '+Math.round(f8.ahead/10)+' months out of 10)':'')+
-    (f8&&w3?'; ':'')+(w3?'the 3-day average by about '+m2(w3.month)+' a month, but only in '+Math.round(w3.ahead/10)+' months out of 10, with big swings':'')+
-    '. On 2 December the research checks whether either truly beats yours. Until then your rule stays.</div>';
+    (f8&&w3?'; ':'')+(w3?'the 3-day average by about '+m2(w3.month)+' a month, in '+Math.round(w3.ahead/10)+' months out of 10, with big swings':'')+
+    '. The December check (4 Dec 2026) found that neither beats yours by enough, so your rule stays; both keep running here.</div>';   /* C552 */
   var b15=T.filter(function(t){return t.key==='b15'})[0];   /* C542 */
-  if(b15)h+='<div class="s muted">15 pairs of 12%: the research\u2019s best setting with CoinDCX \u2014 in two years of past data about '+m2(b15.month)+
+  if(b15)h+='<div class="s muted">15 pairs of 12%: the research\u2019s best setting with CoinDCX \u2014 in 26 months of past data (to November 2026) about '+m2(b15.month)+
     ' a month more than yours before tax (ahead in '+Math.round(b15.ahead/10)+' months out of 10). It is not your plan: more and bigger bets mean one coin '+
     'that jumps several times over in a day (BLESS rose 530% on 15 Oct 2025) can empty one account. Round 23 (23 Oct) tested six kinds of protection and none paid for itself, so it stays a copy unless a new test passes.</div>';   /* C548 */
   if(dx)h+='<div class="s muted">CoinDCX: Pi42’s trading door is shut to the bot (8 Oct), so this copy runs your exact rule with CoinDCX as the '+

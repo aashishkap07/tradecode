@@ -349,8 +349,8 @@ try:
        "Pi42’s trading door is shut to the bot (8 Oct)" in T and '(191 coins listed there)' in T
        and 'about $11.40 a month (ahead in 9 months out of 10)' in T and 'half Pi42’s fee' in T
        and 'your choice once you have an account there; nothing moves on its own' in T, T[T.find('CoinDCX:'):][:420])
-    ok("  and the 2 December line still speaks only of the two timing copies",
-       'On 2 December the research checks whether either truly beats yours' in T)
+    ok("  and the December-check line still speaks only of the two timing copies",           # C552: the 4 Dec result
+       'The December check (4 Dec 2026) found that neither beats yours by enough' in T)
     ok("'What is running' names three test copies, CoinDCX's in capitals",
        'three test copies of your plan (checks every 8 hours; uses a 3-day average; CoinDCX instead of Pi42)' in G2['run'],
        G2["run"][:600])

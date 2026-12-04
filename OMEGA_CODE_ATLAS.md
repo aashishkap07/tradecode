@@ -254,7 +254,10 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
       before March.
   - **C552 (4 Dec, pushed, not yet deployed):** `C538TestRule.RULES` history figures from the re-run (f8 1.07/65,
     w3 5.64/65, b15 21.82/85); the page says the December check found neither timing rule beats the daily one;
-    `omega_c538_test.py` updated (all pass, page check with Playwright).
+    tests updated to the new figures and wording: `omega_c538_test.py`, `omega_c541_test.py`, `omega_c542_test.py`;
+    `omega_c468_boot_test.sh` now creates its folder (a fresh machine has none).
+    **Battery 67 of 67** (the boot test: `OMEGA C552`, port open in 4 s). In a fresh container, install
+    `requirements.txt` + `playwright==1.63.0` first (the page checks use the pre-installed Chromium).
   - **Routine B3 (15 Dec) updated:** build I5T-k1.5 if the operator accepts. If unanswered: ask, and build the parts
     every option needs. If no: the options.
 - **MONTHLY REVIEW FOR NOVEMBER + THE END-NOVEMBER CHECKS (routines fired 28 Nov and 1 Dec; the session was idle, both

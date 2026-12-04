@@ -133,8 +133,8 @@ cfg.C542_B15_TEST = False
 off = B15.active()
 cfg.C542_B15_TEST = True
 s15 = B15.test_status()
-ok("  history's expectation travels with it: +$29.40 a month before tax, ahead in 19 of 24 months", not off
-   and s15['month'] == 29.40 and s15['ahead'] == 79 and s15['short'] == '15 x 12%')
+ok("  history's expectation travels with it: +$21.82 a month before tax, ahead in 22 of 26 months (C552: the December 2026 re-run)", not off
+   and s15['month'] == 21.82 and s15['ahead'] == 85 and s15['short'] == '15 x 12%')
 ok("the bot runs four copies; the logs push carries the new file",
    "for k in ('f8', 'w3', 'dx', 'b15')]" in SRC and 'c538_b15.json' in open(os.path.join(REPO, 'deploy', 'omega-logpush.sh')).read())
 

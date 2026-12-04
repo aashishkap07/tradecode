@@ -13,6 +13,7 @@
 # stdin closed.
 cd /home/user/tradecode
 export OMEGA_BASE_PATH=/tmp/claude-0/omegatest
+mkdir -p "$OMEGA_BASE_PATH"          # a fresh machine has no such folder (4 Dec 2026: the boot log had nowhere to go)
 export OMEGA_NONINTERACTIVE=1
 export OMEGA_MODE=test
 export OMEGA_CAPITAL=250

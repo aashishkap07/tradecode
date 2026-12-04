@@ -220,7 +220,7 @@ ok("  with the daily rule's result over the same period beside it",
    json.dumps({k: s3[k] for k in ('me', 'main', 'diff', 'n', 'same')}))
 ok("  and how many of its pairs are the same as the daily rule's", s3['same'] == 1 and s8['same'] == 2)
 ok("history's expectation travels with it (per month on $1,000, share of months ahead)",
-   (s8['month'], s8['ahead'], s3['month'], s3['ahead']) == (2.90, 82, 6.40, 62))
+   (s8['month'], s8['ahead'], s3['month'], s3['ahead']) == (1.07, 65, 5.64, 65))   # C552: the December 2026 re-run
 lg_ = [m for _, m in LOG if 'C538 test' in m and ' IST: ' in m]
 ok("each decision is logged in words; the midnight one carries the score since the copy",
    any('14:00 IST' in m and 'the same as yours' in m for m in lg_)
@@ -349,10 +349,10 @@ try:
     ok("  what each test does, its last decision in IST and its pairs vs yours now (a fresh copy: all 10)",
        'decides at 06:00, 14:00 and 22:00 IST instead of once a day' in T and 'Last decision 14 Oct, 14:00 IST: closed FADE; opened RISE' in T
        and T.count('10 pairs, 10 the same as yours') == 2 and 'judges each gap on its last 3 days instead of 7' in T, T[T.find('Checks every 8 hours \u2014'):][:300])
-    ok("  the last 7 days, and how to read it (history's per-month figure, 2 December, your rule stays)",
+    ok("  the last 7 days, and how to read it (history's per-month figure, the December check, your rule stays)",
        'Last 7 days: ahead $1.16' in T and 'Last 7 days: level' in T and 'How to read it: a few days mean little' in T
-       and 'about $2.90 a month (ahead in 8 months out of 10)' in T and '$6.40 a month, but only in 6 months out of 10' in T
-       and '2 December' in T and 'Until then your rule stays' in T, T[-420:])
+       and 'about $1.07 a month (ahead in 7 months out of 10)' in T and '$5.64 a month, in 7 months out of 10' in T
+       and 'December check (4 Dec 2026)' in T and 'so your rule stays' in T, T[-420:])   # C552
     ok("  no codes or jargon (C5xx, UTC, shadow, variant, leverage)",
        not any(w in T for w in ('C53', 'C52', 'UTC', 'shadow', 'variant', 'leverage', 'F8', 'W3')))
     cfg.C538_TESTS = False

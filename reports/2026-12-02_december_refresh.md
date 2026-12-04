@@ -276,8 +276,10 @@ last 6 months, and at least as good at ×5):
 ## 6. What changes now
 
 - **C552 (pushed; deploy below):** the page's copies card shows the corrected history figures, and says the December
-  check found neither timing rule beats yours. Tests: the copies test passes (page check included); the full battery
-  is in the commit message.
+  check found neither timing rule beats yours.
+  - Three tests were written against the old wording and figures; they are updated (c538, c541, c542).
+  - The boot test now makes its own folder.
+  - **The full battery: 67 of 67.** The bot boots as `OMEGA C552`.
 - **Waiting for your decision:** I5T-k1.5 (yes or no). B3 on 15 Dec builds it if yes.
 - **Nothing touches real money:** `C488_LIVE_OK` and `C550_LIVE_OK` stay False.
 
