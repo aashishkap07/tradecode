@@ -265,7 +265,8 @@ last 6 months, and at least as good at ×5):
 
 **(i) The book on Delta India (C521):**
 - **Forward:** −2.1% since 2 Oct (October +0.2%, November +4.0%, December so far −6.0%).
-- **Research:** +4.03% a month backtested, +2.69% in the planning case, worst month about −15%.
+- **Research:** +4.03% a month backtested, +2.69% in the planning case, worst month −12.3% (corrected 4 Dec: "about
+  −15%" was C531's $100 row; at $500 it is −12.3%, `reports/2026-12-04_round27_more_pairs_and_500.md`).
 - The Binance book it copies: −0.89% since 1 Oct.
 - **Its rent:** counted live, at each exchange time, with the coin's interval read live. The 1 Nov hourly bug cannot
   happen there; at a switch to or from hourly it can miss up to three payments. Fixing that is worth doing only if

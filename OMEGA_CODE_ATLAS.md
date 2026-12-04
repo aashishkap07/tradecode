@@ -215,6 +215,48 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **ROUND 27 (4 Dec 2026, runs ~14:30-14:45 IST; `reports/2026-12-04_round27_more_pairs_and_500.md`; pre-registered
+  first: `research/r27_preregistration.md`, b198be7): THE OPERATOR ACCEPTED I5T-k1.5 (4 Dec, ~14:20). 15 × 12% CANNOT
+  JOIN IT; THE BEST USE OF $500 MORE IS THE SAME PLAN AT $1,500 (THE OPERATOR DECIDES).**
+  - **Part A** (`research/r27_round27.py` / `.txt` / `.json`): Round 26's engine (`sides6`/`legs6`/`minute_day6`) with
+    I5T-k1.5's protections; only the pairs and the leg size change (cap 60% of the pairs). Costs ×5; after tax T1;
+    $/yr against the base after each one's calibration E. Check: base == Round 26's I5T-k1.5 (2.4929%, 63.637%).
+
+    | variant | after tax/month | vs base $/yr | worst month | poorer low | liq/yr | skip days/yr | replay low | verdict |
+    |---|---|---|---|---|---|---|---|---|
+    | base 10 × 10% | +2.49% | 0 | −1.47% | 63.6% | 2.8 | 0.5 | 47.7% | stays |
+    | P15x12 | +0.13% | −284 | −17.49% | 21.7% | 56.9 | 156 | 9.0% | FAIL 12 of 13 bars |
+    | P15x10 | +1.59% | −109 | −9.78% | 56.1% | 34.0 | 95 | 18.5% | FAIL 8 of 13 |
+    | P10x12 | +2.91% | +50 (t 3.54) | −2.32% | 47.8% | 5.1 | 5.6 | 40.2% | FAIL: floor-$75k list low 21.5%; Oct-Nov −0.57 pts |
+
+    - **Why:** CoinDCX isolated 5× locks a fifth of each bet. 10 × $100 locks $200 of the $500 half ($30 spare a bet);
+      15 × $120 locks $360 ($9 spare a bet), so top-ups run dry, the exchange liquidates, and new bets are skipped.
+      The ratio does not depend on capital (legs are a share of equity).
+  - **Part B1** (same file): I5T-k1.5 at cap $1,500: before tax +3.63%, after tax +2.50% (×1 +3.14%); worst month
+    −1.44%; worst 12 months (sum) +9.2%; poorer low 54.7%; 2.3 liq/yr, 0 stops; replays low 41.5%, none wiped;
+    Oct-Nov +3.38%; wobble holds (worst −1.98%, lows 52.8-54.7%) → **safety bars ALL HOLD**.
+  - **Part B2** (`research/r27_book_delta.py` / `.txt` / `.json`; the corpus re-fetched to 30 Nov in the scratchpad,
+    930 of 935 symbols, 759 used): C531's `book_on_delta` unchanged, $500, Jun 2020 → Nov 2026 (78 months): before
+    tax +3.90%, planning (×2/3) +2.60%, after tax planning +1.79% (uncut +2.68%); losing 37%; **worst month −12.3%
+    (Oct 2022)**; worst 12 months −16.3% (Aug 2022 → Jul 2023); last 24 months +4.56%; forward Oct +0.18% (37th pct),
+    Nov +4.02% (55th), 1-4 Dec −6.02% (inside the range); correlation with the plan over 26 months 0.05.
+    - Check: cut at Aug 2026 it gives +4.02% / −12.3% / 37% losing; C531 gave +4.03% / −12.3% / 37% (Delta's
+      contract list is read live; 251 perpetuals today). **C531's header "2020-02" is a label error: its months
+      began in June 2020** (numbers unaffected; left as is).
+    - **Also corrected:** Round 26's pre-registration and the refresh report (item (i)) said the book's worst month was
+      "about −15%": that was C531's $100 row (−15.8%); at $500 it is −12.3%. The refresh report is corrected (dated
+      note); the pre-registration stays as pushed.
+  - **The rule:** B1 acceptable; B2 NOT acceptable (worst month −12.3% < −10%) → **RECOMMENDED: B1** (it wins even
+    without the bar: B2's uncut +2.68% is 0.18 pts above B1, under the 0.5 pt margin).
+  - **If the operator says yes:** nothing changes in the bot now (paper stays $1,000; gates are in percent). Deposits:
+    pilot 1 Feb ₹8,500 each (unchanged); **1 Mar ₹63,750 on each exchange** (₹1,27,500; $750 on Delta at ₹85, 601.42
+    USDT on CoinDCX at ₹106). Tax: TY 2027-28 about ×1.5 the earlier estimate (profit ₹75,000-1,05,000, tax
+    ₹23,000-33,000; advance tax due as before); TY 2026-27 about ₹1,500-3,000 (no advance tax).
+  - **Also: the refresh's item (b) done early** (the corpus was complete): `research/c493_target_probability_dec2026.txt`.
+    Crypto only, top 40 dial 15%: +30.2%/yr (26 Sep run: +32.3%), Sharpe 1.34, maxDD 31%; last 12 months +1.33% a
+    month (was +3.34%); traded size (top 20 at $250, dial 20%) +3.62% a month, worst month −18.6%. Descriptive only.
+  - **Routine B3 (15 Dec) updated:** build I5T-k1.5 (accepted), 10 × 10% (Round 27), the live capital read from the
+    settings ($1,000 unless the operator chose $1,500).
 - **THE DECEMBER REFRESH + ROUND 26 (routine fired 2 Dec; run 4 Dec; `reports/2026-12-02_december_refresh.md`;
   pre-registered first: `research/r26_preregistration.md`, 64ff669): ONE DESIGN IS "USABLE AT A COST" -- I5T-k1.5.
   THE OPERATOR DECIDES (my recommendation: accept).**
@@ -243,7 +285,7 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - **(a)** plan research +4.00% before tax / +2.75% after (×5), +3.36% after at ×1; the paper's Oct/Nov are inside
       the range (50th / 46th percentile); edge not fading (gap +68 pts/yr, t 3.2); C547 line median +499% fixed size /
       +446% real; ZebPay's API answers 403 (not compared).
-    - **(b)** the Binance book's research: the corpus download is restarted; result in the 1 Jan review.
+    - **(b)** the Binance book's research: done early on 4 Dec, once the corpus was complete (see ROUND 27 above).
     - **(c)** N2, N2+N3, K4 forward: not admitted.
     - **(e)** `c537_timing.py` switched to the C549 rule (`C537_OLD_RULE=1` gives the old), with a CoinDCX option
       (`C537_VENUE`) and L1: F8 +1.3%/yr (t 2.35), W3 +6.5% (fails at ×5), L1 0 → **B0 stays**.

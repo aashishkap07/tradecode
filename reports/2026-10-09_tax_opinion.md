@@ -114,6 +114,9 @@ Advance tax is due when the year's tax not covered by TDS exceeds **Rs 10,000**.
 - **Tax year 2027-28:**
   - at $1,000, if the trade earns what the research expects, the profit is roughly Rs 50,000-70,000 before tax, and
     the tax roughly **Rs 15,000-22,000**;
+  - at $1,500 (Round 27's recommendation, 4 Dec, if you choose it): about 1.5 times that, a profit of roughly
+    Rs 75,000-1,05,000 and tax of roughly **Rs 23,000-33,000**; tax year 2026-27 about Rs 1,500-3,000 (still no advance
+    tax);
   - so advance tax is due: **15 Jun 2027 (15%), 15 Sep (45%), 15 Dec (75%), 15 Mar 2028 (100%)**;
   - paying late costs about 1% a month in interest on the shortfall.
 - **Simple habit:** each month, move **31.2% of that month's net profit** to a separate savings account, and pay from
