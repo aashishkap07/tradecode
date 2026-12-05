@@ -1390,3 +1390,249 @@
  
 05:14:48 | 🎯 C510 Book (what trades): 16 positions, gross 1.29x, open $-25.70 | rule C2 N2+N3 +
     range vol (GK) | closed 82: 43W/39L $-0.33 | since 01 Oct -5.30% (normal)
+ 
+  05:22  up 6h08m  daily book --------------------------------------------------------------------
+  PLAN      $1,069.00 of $1,000.00 ($+69.00)  after tax on net profit $1,047.47
+            Delta vs CoinDCX funding gap $1,069.00  paper
+  BELOW     experiments, not your money
+  EQUITY    $473.33  unreal $-25.88
+  OPEN      no intraday positions  book holds 16 (BOOK row)  free $319.20 after open P&L
+  DELTA     $472.58 (-5.48%)  15 held  fees $3.90  funding $+9.89
+            paper experiment: the book on Delta
+  XVENUE    $1,068.27 (+6.83%)  10 pairs  funding $+82.60  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.96, 59 days  3-day avg: behind $1.30, 59 days
+            15 x 12%: ahead $26.07, 57 days  paper, vs your daily rule
+  BOOK      16 pos gross $601.08 (1.27x)  open $-25.88  funding $+1.68  vol 27% top 20
+            rebal 2026-12-04
+  CONTEXT   since 01 Oct $-26.67 (-5.33%) in 64.8d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-37.85 (-7.40%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   64d from 2026-10-01  base +5.79%  N2 +3.36%  N3 +8.75%  N2+N3 +2.60%  +K4 +0.75%
+            +GK* -3.89%  +K4+GK -1.08%  +GK+DD -2.15%  +GK+XA +1.45%
+  DATA      on time  prices 14s  funding booked  book today
+  SESSION   $-20.39 -4.13%  peak $493.72  dd 4.13%
+  CURVE     #####************+**++++++++++++++++++---__----
+  MONTH     book guard $37.85 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 82  43W 39L  net $-0.33  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+05:22:49 | 🎯 C510 Book (what trades): 16 positions, gross 1.27x, open $-25.88 | rule C2 N2+N3 +
+    range vol (GK) | closed 82: 43W/39L $-0.33 | since 01 Oct -5.33% (normal)
+ 
+  05:30  up 6h16m  daily book --------------------------------------------------------------------
+  PLAN      $1,069.41 of $1,000.00 ($+69.41)  after tax on net profit $1,047.75
+            Delta vs CoinDCX funding gap $1,069.41  paper
+  BELOW     experiments, not your money
+  EQUITY    $473.43  unreal $-25.83
+  OPEN      no intraday positions  book holds 16 (BOOK row)  free $319.30 after open P&L
+  DELTA     $473.17 (-5.37%)  15 held  fees $3.90  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.27 (+6.83%)  10 pairs  funding $+82.60  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.96, 59 days  3-day avg: behind $1.30, 59 days
+            15 x 12%: ahead $26.07, 57 days  paper, vs your daily rule
+  BOOK      16 pos gross $606.32 (1.28x)  open $-25.83  funding $+1.72  vol 27% top 20
+            rebal 2026-12-04
+  CONTEXT   since 01 Oct $-26.57 (-5.31%) in 64.8d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-37.75 (-7.38%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   64d from 2026-10-01  base +5.79%  N2 +3.36%  N3 +8.75%  N2+N3 +2.60%  +K4 +0.75%
+            +GK* -3.89%  +K4+GK -1.08%  +GK+DD -2.15%  +GK+XA +1.45%
+  DATA      on time  prices 6s  funding booked
+  SESSION   $-20.29 -4.11%  peak $493.72  dd 4.11%
+  CURVE     #####************+**++++++++++++++++++---__-----
+  MONTH     book guard $37.75 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 82  43W 39L  net $-0.33  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+05:30:49 | 🎯 C510 Book (what trades): 16 positions, gross 1.28x, open $-25.83 | rule C2 N2+N3 +
+    range vol (GK) | closed 82: 43W/39L $-0.33 | since 01 Oct -5.31% (normal)
+05:35:29 |    📋 C488 PLAN 2026-12-05: 160 candidates, 20 eligible, eq $472.69 | ETH -60.49 C1/C2,
+    BNB +57.72 C1/C3, AAVE -48.20 C1/C2, SOL +43.43 C1/C2, DOGE +42.80 C1/C2, HYPE -41.42 C1/C3,
+    LINK +40.71 C1/C2, ADA +39.45 C1/C3, ENA -37.83 C1/C2, WLD +31.48 C1/C3, ZEC -26.65 C3, 1000PEPE
+    +25.59 C1/C3, AKE -15.42 C1/C2/C3, XRP -6.80 C1, SUI -6.31 C1 | under $6 or Binance's minimum: 5
+    (BTC -7.97 < $50, UNI -5.86, PUMP -5.33, NEAR -2.79, EVAA -0.80)
+05:35:29 |    📋 C488 CANDIDATES (160 with history): 1000BONK 1000FLOKI 1000LUNC 1000PEPE 1000SHIB
+    AAVE ACT ADA AERO AGT AIA AIN AIOT AKE ALGO APE APT AR ARB ARIA ASTER ATOM AVAX BANK BCH BEAT
+    BERA BIGTIME BILL BLESS BNB BOME BREV BTC BTW BULLA CAKE CAP CC CHIP CKB CRV CT DASH DODOX DOGE
+    DOT EIGEN ELSA ENA ESPORTS ETC ETH ETHFI EUL EVAA FARTCOIN FET FF FHE FIGHT FIL FOGO GALA GIGGLE
+    GRAM GRASS H HBAR HUMA HYPE ICP IDOL INIT INJ JCT JTO JUP KAITO KAVA KITE LAB LDO LINK LIT LTC
+    LYN MANTRA MARSCOIN MEGA MEME MMT MON MORPHO MOVE MYX NAORIS NEAR NIGHT O ONDO ONE OP ORDI PARTI
+    PENDLE PENGU PIEVERSE POL PONS PORTAL PROM PUMP PYTH Q QNT RARE RAYSOL RENDER RIVER RUNE S
+    SAHARA SAND SEI SKY SOL SSV STABLE STRK STX SUI SWARMS TAO TIA TRB TRIA TRUMP TRX UAI UNI
+    USELESS VANA VELVET VIRTUAL VVV WIF WLD WLFI XLM XMR XPL XRP ZAMA ZEC ZEN ZK ZRO 牛来 龙虾
+05:35:30 |    💼 C488 daily: BUY HYPE 0.31 @ $61.4470 ($19.05; fee $0.010; realised $+4.596) ->
+    holding -0.67
+05:35:30 |    💼 C488 daily: BUY UNI 2 @ $3.6810 ($7.36; fee $0.004; realised $+2.152) -> holding +0
+05:35:30 |    💼 C488 daily: BUY ZEC 0.021 @ $910.22 ($19.11; fee $0.010; realised $-1.964) ->
+    holding -0.029
+05:35:30 | 💼 C488 REBALANCE (daily): 15 positions targeted, gross 1.11x of $472.69, 3 trades $45.53,
+    top 20, vol target 26.7%, rule C2 N2+N3 + range vol (GK) [25s]
+05:35:32 |    🏁 C510 tournament (paper, same prices, 65 days scored from 2026-10-01): admitted C488
+    rule +2.04% | N2 no crowded shorts -0.49% | N3 residual momentum +4.68% | N2+N3 -0.98% | N2+N3,
+    K4 sizing -3.05% | N2+N3, range vol (traded) -6.41% | N2+N3, K4, range vol -3.58% | N2+N3, range
+    vol, drawdown loop -4.14% | N2+N3, range vol, ex-ante risk -0.50% [1s]
+05:35:32 |    📏 C509 since the book began 01 Oct: -$27.19 (-5.44%) in 64.8 days | normal for that
+    long -6.3% to +24.6% (10th-90th pct, 2020-26 test) | bottom 12%: normal
+05:35:32 |    📏 C509 this month 01 Dec: -$38.37 (-7.51%) in 4.2 days | normal for that long -2.4% to
+    +4.1% (10th-90th pct, 2020-26 test) | worse than 99% of spans: beyond the tested range
+ 
+  05:38  up 6h24m  daily book --------------------------------------------------------------------
+  PLAN      $1,068.87 of $1,000.00 ($+68.87)  after tax on net profit $1,047.38
+            Delta vs CoinDCX funding gap $1,068.87  paper
+  BELOW     experiments, not your money
+  EQUITY    $472.25  unreal $-31.77
+  OPEN      no intraday positions  book holds 15 (BOOK row)  free $328.18 after open P&L
+  DELTA     $471.46 (-5.71%)  14 held  fees $3.95  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.27 (+6.83%)  10 pairs  funding $+82.60  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.96, 59 days  3-day avg: behind $1.30, 59 days
+            15 x 12%: ahead $26.07, 57 days  paper, vs your daily rule
+  BOOK      15 pos gross $552.78 (1.17x)  open $-31.77  funding $+1.72  vol 27% top 20
+            rebal 2026-12-05
+  CONTEXT   since 01 Oct $-27.75 (-5.55%) in 64.8d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-38.93 (-7.62%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   65d from 2026-10-01  base +2.04%  N2 -0.49%  N3 +4.68%  N2+N3 -0.98%  +K4 -3.05%
+            +GK* -6.41%  +K4+GK -3.58%  +GK+DD -4.14%  +GK+XA -0.50%
+  DATA      on time  prices 14s  funding booked  book today
+  SESSION   $-21.47 -4.35%  peak $493.72  dd 4.35%
+  CURVE     #####************+**++++++++++++++++++---__------
+  MONTH     book guard $38.93 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 83  44W 39L  net $+1.81  fees and funding in
+  FEES      book $0.02  3 taker fills this run  0.050% of $45.53 traded
+  ------------------------------------------------------------------------------------------------
+ 
+05:38:49 | 🎯 C510 Book (what trades): 15 positions, gross 1.17x, open $-31.77 | rule C2 N2+N3 +
+    range vol (GK) | closed 83: 44W/39L $+1.81 | since 01 Oct -5.55% (normal)
+ 
+  05:46  up 6h32m  daily book --------------------------------------------------------------------
+  PLAN      $1,069.34 of $1,000.00 ($+69.34)  after tax on net profit $1,047.71
+            Delta vs CoinDCX funding gap $1,069.34  paper
+  BELOW     experiments, not your money
+  EQUITY    $472.58  unreal $-31.44
+  OPEN      no intraday positions  book holds 15 (BOOK row)  free $328.51 after open P&L
+  DELTA     $471.17 (-5.77%)  14 held  fees $3.95  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.27 (+6.83%)  10 pairs  funding $+82.60  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.96, 59 days  3-day avg: behind $1.30, 59 days
+            15 x 12%: ahead $26.07, 57 days  paper, vs your daily rule
+  BOOK      15 pos gross $553.57 (1.17x)  open $-31.44  funding $+1.72  vol 27% top 20
+            rebal 2026-12-05
+  CONTEXT   since 01 Oct $-27.42 (-5.48%) in 64.8d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-38.60 (-7.55%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   65d from 2026-10-01  base +2.04%  N2 -0.49%  N3 +4.68%  N2+N3 -0.98%  +K4 -3.05%
+            +GK* -6.41%  +K4+GK -3.58%  +GK+DD -4.14%  +GK+XA -0.50%
+  DATA      on time  prices 8s  funding booked  book today
+  SESSION   $-21.14 -4.28%  peak $493.72  dd 4.28%
+  CURVE     #####************+**++++++++++++++++++---__-------
+  MONTH     book guard $38.60 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 83  44W 39L  net $+1.81  fees and funding in
+  FEES      book $0.02  3 taker fills this run  0.050% of $45.53 traded
+  ------------------------------------------------------------------------------------------------
+ 
+05:46:49 | 🎯 C510 Book (what trades): 15 positions, gross 1.17x, open $-31.44 | rule C2 N2+N3 +
+    range vol (GK) | closed 83: 44W/39L $+1.81 | since 01 Oct -5.48% (normal)
+ 
+  05:54  up 6h40m  daily book --------------------------------------------------------------------
+  PLAN      $1,068.79 of $1,000.00 ($+68.79)  after tax on net profit $1,047.33
+            Delta vs CoinDCX funding gap $1,068.79  paper
+  BELOW     experiments, not your money
+  EQUITY    $473.15  unreal $-30.87
+  OPEN      no intraday positions  book holds 15 (BOOK row)  free $329.08 after open P&L
+  DELTA     $471.76 (-5.65%)  14 held  fees $3.95  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.27 (+6.83%)  10 pairs  funding $+82.60  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.96, 59 days  3-day avg: behind $1.30, 59 days
+            15 x 12%: ahead $26.07, 57 days  paper, vs your daily rule
+  BOOK      15 pos gross $556.36 (1.18x)  open $-30.87  funding $+1.72  vol 27% top 20
+            rebal 2026-12-05
+  CONTEXT   since 01 Oct $-26.85 (-5.37%) in 64.9d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-38.03 (-7.44%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   65d from 2026-10-01  base +2.04%  N2 -0.49%  N3 +4.68%  N2+N3 -0.98%  +K4 -3.05%
+            +GK* -6.41%  +K4+GK -3.58%  +GK+DD -4.14%  +GK+XA -0.50%
+  DATA      on time  prices 2s  funding booked  book today
+  SESSION   $-20.57 -4.17%  peak $493.72  dd 4.17%
+  CURVE     #####************+**++++++++++++++++++---__--------
+  MONTH     book guard $38.03 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 83  44W 39L  net $+1.81  fees and funding in
+  FEES      book $0.02  3 taker fills this run  0.050% of $45.53 traded
+  ------------------------------------------------------------------------------------------------
+ 
+05:54:49 | 🎯 C510 Book (what trades): 15 positions, gross 1.18x, open $-30.87 | rule C2 N2+N3 +
+    range vol (GK) | closed 83: 44W/39L $+1.81 | since 01 Oct -5.37% (normal)
+ 
+  06:02  up 6h48m  daily book --------------------------------------------------------------------
+  PLAN      $1,069.32 of $1,000.00 ($+69.32)  after tax on net profit $1,047.69
+            Delta vs CoinDCX funding gap $1,069.32  paper
+  BELOW     experiments, not your money
+  EQUITY    $473.10  unreal $-30.92
+  OPEN      no intraday positions  book holds 15 (BOOK row)  free $329.03 after open P&L
+  DELTA     $471.36 (-5.73%)  14 held  fees $3.95  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.90 (+6.89%)  10 pairs  funding $+83.78  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.98, 60 days  3-day avg: behind $0.97, 60 days
+            15 x 12%: ahead $26.31, 58 days  paper, vs your daily rule
+  BOOK      15 pos gross $554.18 (1.17x)  open $-30.92  funding $+1.72  vol 27% top 20
+            rebal 2026-12-05
+  CONTEXT   since 01 Oct $-26.90 (-5.38%) in 64.9d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-38.08 (-7.45%) in 4.2d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   65d from 2026-10-01  base +2.04%  N2 -0.49%  N3 +4.68%  N2+N3 -0.98%  +K4 -3.05%
+            +GK* -6.41%  +K4+GK -3.58%  +GK+DD -4.14%  +GK+XA -0.50%
+  DATA      on time  prices 22s  funding booked  book today
+  SESSION   $-20.62 -4.18%  peak $493.72  dd 4.18%
+  CURVE     #####************+**++++++++++++++++++---__---------
+  MONTH     book guard $38.08 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 83  44W 39L  net $+1.81  fees and funding in
+  FEES      book $0.02  3 taker fills this run  0.050% of $45.53 traded
+  ------------------------------------------------------------------------------------------------
+ 
+06:02:50 | 🎯 C510 Book (what trades): 15 positions, gross 1.17x, open $-30.92 | rule C2 N2+N3 +
+    range vol (GK) | closed 83: 44W/39L $+1.81 | since 01 Oct -5.38% (normal)
+ 
+  06:10  up 6h56m  daily book --------------------------------------------------------------------
+  PLAN      $1,069.33 of $1,000.00 ($+69.33)  after tax on net profit $1,047.70
+            Delta vs CoinDCX funding gap $1,069.33  paper
+  BELOW     experiments, not your money
+  EQUITY    $472.71  unreal $-31.31
+  OPEN      no intraday positions  book holds 15 (BOOK row)  free $328.64 after open P&L
+  DELTA     $471.07 (-5.79%)  14 held  fees $3.95  funding $+9.94
+            paper experiment: the book on Delta
+  XVENUE    $1,068.90 (+6.89%)  10 pairs  funding $+83.78  fees $10.53  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.98, 60 days  3-day avg: behind $0.97, 60 days
+            15 x 12%: ahead $26.31, 58 days  paper, vs your daily rule
+  BOOK      15 pos gross $553.07 (1.17x)  open $-31.31  funding $+1.72  vol 27% top 20
+            rebal 2026-12-05
+  CONTEXT   since 01 Oct $-27.29 (-5.46%) in 64.9d  normal -6.3% to +24.6%  bottom 12%: normal
+  CONTEXT   month 01 Dec $-38.47 (-7.53%) in 4.3d  normal -2.4% to +4.1%
+            worse than 99% of spans: beyond the tested range
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   65d from 2026-10-01  base +2.04%  N2 -0.49%  N3 +4.68%  N2+N3 -0.98%  +K4 -3.05%
+            +GK* -6.41%  +K4+GK -3.58%  +GK+DD -4.14%  +GK+XA -0.50%
+  DATA      on time  prices 15s  funding booked  book today
+  SESSION   $-21.01 -4.25%  peak $493.72  dd 4.26%
+  CURVE     #####************+**++++++++++++++++++---__----------
+  MONTH     book guard $38.47 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ##########................
+  RECORD    book closed 83  44W 39L  net $+1.81  fees and funding in
+  FEES      book $0.02  3 taker fills this run  0.050% of $45.53 traded
+  ------------------------------------------------------------------------------------------------
+ 
+06:10:50 | 🎯 C510 Book (what trades): 15 positions, gross 1.17x, open $-31.31 | rule C2 N2+N3 +
+    range vol (GK) | closed 83: 44W/39L $+1.81 | since 01 Oct -5.46% (normal)
