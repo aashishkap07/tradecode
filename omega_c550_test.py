@@ -72,7 +72,7 @@ om._c540_keys = lambda: ({'delta_india': ('dkey', 'dsecret'), 'coindcx': ('bkey'
 
 cfg = om.Config(); cfg.PAPER_MODE = True; cfg.VENUE = 'binance'; om._c467_cfg_ref[0] = cfg
 ok("T1: the lock C550_LIVE_OK exists and is off; C488_LIVE_OK is a different lock and also off; the dry path is on",
-   cfg.C550_LIVE_OK is False and cfg.C488_LIVE_OK is False and cfg.C550_ORDERS is True and tuple(cfg.C550_CROSS_CONFIRMED) == ())
+   cfg.C550_LIVE_OK is False and cfg.C488_LIVE_OK is False and cfg.C550_ORDERS is True and tuple(cfg.C550_MARGIN_CONFIRMED) == ())   # C554: was C550_CROSS_CONFIRMED
 
 
 def snap_ok(now=None):
@@ -137,8 +137,11 @@ ok("T24: the log names each order (CoinDCX's leg, then Delta's) and each short l
    and 'emergency stops (account at 25% of its half): AAA Delta short at' in txt and 'BBB CoinDCX short at' in txt, txt[-300:])
 ok("T21: the day line states the REAL accounts (read-only) beside the plan's", "real accounts (read-only): Delta India 0" in txt
    and "the plan's accounts: Delta $500.00" in txt)
-ok("T2: the day line says why live would be blocked (the lock; cross margin not confirmed on both)",
-   'would be blocked live: the lock C550_LIVE_OK is off; cross margin not confirmed on CoinDCX and Delta India' in txt)
+# C554 (B3, on purpose): the confirmation is now of I5T-k1.5's set-up (Delta cross, CoinDCX isolated), and live also needs
+# the capital setting in data/
+ok("T2: the day line says why live would be blocked (the lock; the margin set-up not confirmed on both; no capital file)",
+   'would be blocked live: the lock C550_LIVE_OK is off; the margin set-up (Delta cross, CoinDCX isolated) not confirmed '
+   'on CoinDCX and Delta India; no capital setting (data/c550_capital.json)' in txt)
 open(os.path.join(om.BASE_PATH, 'c550_kill'), 'w').write('x')
 LOG.clear()
 p._watch_at = 0
@@ -176,8 +179,12 @@ def live_world(name):
     SEQ.clear(); LOG.clear()
     om._C550_HTTP = router
     cfg.C550_LIVE_OK = True
-    cfg.C550_CROSS_CONFIRMED = ('delta', 'coindcx')
+    cfg.C550_MARGIN_CONFIRMED = ('delta', 'coindcx')                  # C554: was C550_CROSS_CONFIRMED
     bot.c540.snap = snap_ok()
+    # C554 (B3, on purpose): live needs the capital setting in data/ and real balances to size against ($500 + Rs 42,500)
+    json.dump({'usd': 1000}, open(os.path.join(om.BASE_PATH, 'c550_capital.json'), 'w'))
+    bot.c540.snap['delta_india'].update(equity=500.0, wallets=[dict(asset='USD', balance=500.0)])
+    bot.c540.snap['coindcx']['wallets'] = [dict(asset='INR', balance=42500.0)]
     SHUT.clear(); RB[0] = 102.0; RATES_OK[0] = True
     q = om.C550OrderPath(bot)
     q._booted = True
@@ -191,9 +198,9 @@ def creates(v='coindcx'):
 
 print("\nA2. THE GATES (the lock open, mocked exchanges)")
 q = live_world('gates')
-cfg.C550_CROSS_CONFIRMED = ('delta',)
-ok("T2: the lock alone is not enough: without cross margin confirmed on BOTH exchanges it stays dry", not q.live())
-cfg.C550_CROSS_CONFIRMED = ('delta', 'coindcx')
+cfg.C550_MARGIN_CONFIRMED = ('delta',)
+ok("T2: the lock alone is not enough: without the margin set-up confirmed on BOTH exchanges it stays dry", not q.live())
+cfg.C550_MARGIN_CONFIRMED = ('delta', 'coindcx')
 ok("T2: with both confirmed, live", q.live())
 bot.c540.snap = snap_ok(); bot.c540.snap['coindcx'] = dict(ok=False, at=time.time(), error='the venue answered HTTP 422 ("API key expired. Please generate new keys.")')
 LOG.clear()
@@ -220,9 +227,11 @@ ok("T7: CoinDCX's leg is sent first; Delta's only after CoinDCX's fill is read b
    SEQ.index(c_dcx) < SEQ.index(c_d) and leg is not None)
 ob = c_dcx[3]['order']
 want_q = int(50 * 2.0 * 85 / 102 / 2.0)
-ok("T4: the CoinDCX order: B-AAA_USDT, INR margin, cross, market, no time_in_force, quantity = Delta's $ x 85/102 / price, "
-   "down to its step", ob['pair'] == 'B-AAA_USDT' and ob['margin_currency_short_name'] == 'INR'
-   and ob['position_margin_type'] == 'crossed' and ob['order_type'] == 'market_order' and 'time_in_force' not in ob
+# C554 (B3, on purpose): I5T-k1.5 -- CoinDCX's leg ISOLATED at 5x (was cross)
+ok("T4: the CoinDCX order: B-AAA_USDT, INR margin, isolated at 5x, market, no time_in_force, quantity = Delta's $ x 85/102 / "
+   "price, down to its step", ob['pair'] == 'B-AAA_USDT' and ob['margin_currency_short_name'] == 'INR'
+   and ob['position_margin_type'] == 'isolated' and ob['leverage'] == 5 and ob['order_type'] == 'market_order'
+   and 'time_in_force' not in ob
    and ob['total_quantity'] == want_q and ob['side'] == 'buy', f"{ob}")
 ok("T4: CoinDCX's signature is HMAC-SHA256 of the compact JSON body, with its key in X-AUTH-APIKEY",
    c_dcx[4]['X-AUTH-APIKEY'] == 'bkey' and c_dcx[4]['X-AUTH-SIGNATURE'] ==
@@ -393,11 +402,11 @@ ok("T19: the kill switch: every order cancelled on both exchanges, every leg clo
    and all(o['state'] != 'open' for o in EX['delta'].orders.values() if 'state' in o)
    and q.open_pair('CCC', 1, 10, 1.0, '2026-11-19') is None)
 q = live_world('isolated')
-EX['coindcx'].cross = False
+EX['coindcx'].order_mtype = 'crossed'                 # C554 (B3, on purpose): CoinDCX's legs must be ISOLATED now
 q.open_pair('AAA', 1, 50, 1.0, '2026-11-19')
-ok("T22: CoinDCX fills on isolated margin: no further pairs, and an alert",
-   'isolated' in q.halt and q.open_pair('BBB', -1, 200, 1.0, '2026-11-19') is None
-   and any(l == logging.WARNING and 'not cross' in m for l, m in LOG))
+ok("T22: CoinDCX fills on CROSSED margin (C554: was 'on isolated'): no further pairs, and an alert",
+   'crossed' in q.halt and q.open_pair('BBB', -1, 200, 1.0, '2026-11-19') is None
+   and any(l == logging.WARNING and 'not isolated' in m for l, m in LOG))
 q = live_world('isolated_d')
 EX['delta'].cross = False
 q.open_pair('AAA', 1, 50, 1.0, '2026-11-19')

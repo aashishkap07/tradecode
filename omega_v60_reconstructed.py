@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C553'
+_OMEGA_VERSION = 'C555'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -3195,9 +3195,29 @@ class Config:
         # margin on the real accounts (reports/2026-11-15_b2_order_path.md). C488_LIVE_OK is a different lock and stays False.
         self.C550_ORDERS = True                 # the dry order path runs beside the plan
         self.C550_LIVE_OK = False               # THE LOCK for real orders (never set by code)
-        self.C550_CROSS_CONFIRMED = ()          # e.g. ('delta', 'coindcx') once both are confirmed on the real accounts
-        self.C550_STOP_LEVEL = 0.25             # the emergency stop: where the short leg's account would fall to 25% of its half
-        self.C550_WATCH_S = 60                  # the watch (a leg gone -> its twin closed), every minute
+        # C554 (B3): C550_CROSS_CONFIRMED is replaced by the design's confirmation. Round 26's I5T-k1.5 (accepted by the
+        # operator, 4 Dec 2026): Delta on CROSS, CoinDCX's legs ISOLATED. 'delta' once the operator confirms Delta's
+        # account is on cross; 'coindcx' once the pilot's first CoinDCX order shows isolated at the chosen leverage.
+        self.C550_MARGIN_CONFIRMED = ()         # e.g. ('delta', 'coindcx')
+        self.C550_STOP_LEVEL = 0.25             # the emergency stop: where the short leg's account would fall to 25% of
+                                                # its CURRENT half (C554; B2 used the starting half)
+        self.C550_WATCH_S = 60                  # the watch (a leg gone -> its twin closed; C554: the top-ups), every minute
+        self.C550_DCX_LEVERAGE = 5.0            # C554: CoinDCX's legs isolated at min(this, the coin's maximum)
+        self.C550_TOPUP_BELOW = 0.95            # C554: a CoinDCX leg below 95% of its starting requirement (quantity x mark
+        self.C550_TOPUP_TO = 1.0                #       / L) is topped up back to 100%, in whole rupees, from the free balance
+        self.C550_CAPITAL_FILE = 'c550_capital.json'   # C554: the live capital, in data/ only: {"usd": <dollars>}
+        self.C524_ISOLATED = True               # C554: the paper runs I5T-k1.5 too (isolated CoinDCX legs, stops, trim)
+        self.C524_TRIM_K = 1.5                  # C554: a pair whose larger leg is above 1.5 x the target is cut to it
+        self.C524_STOP_SLIP = 0.05              # C554: a stopped leg fills 5 points past its stop (Round 23 / 26)
+        # C555 (B3): the alert lines to the operator's phone, and the outside dead-man's switch. Their secrets live ONLY
+        # in data/ (chmod 600), never here: data/alerts.json {"telegram": {"token": <the bot's token>, "chat_id": <yours>}}
+        # and data/heartbeat.json {"url": <the ping address the outside service gives>}
+        self.C555_ALERTS = True                 # C555: on (does nothing until data/alerts.json exists)
+        self.C555_ALERTS_FILE = 'alerts.json'
+        self.C555_HEARTBEAT_FILE = 'heartbeat.json'
+        self.C555_HEARTBEAT_S = 300             # C555: the dead-man's switch's ping, every 5 minutes
+        self.C555_DEDUP_S = 600                 # C555: the same alert at most once in 10 minutes
+        self.C555_ACCT_S = 300                  # C555: the order path's account check, every 5 minutes (paper: hourly)
         self.C530_PENDLE_EQUITY = 100.0         # C530: at most $100
         self.C530_PENDLE_RUN_UTC = (0, 40)      # C530: once a day, after cross-venue (00:30); marked every 6 h
         self.C530_PENDLE_TAX = 0.312            # C530: a VDA -- 30% + 4% cess on the gain, a loss offsets nothing
@@ -23638,6 +23658,34 @@ _C549_DCX_ONE = 'https://api.coindcx.com/exchange/v1/derivatives/futures/data/in
 _c549_eo = {}
 
 
+_c549_ins = {}                             # C554: coin -> (time, CoinDCX's instrument fields), the same read
+
+
+def _c549_dcx_instr(coin, now=None):
+    """C554: CoinDCX's rupee-margined instrument for a coin -- close-only, maximum leverage, first maintenance tier,
+    liquidation fee -- read once a coin per 30 minutes (the read C549's close-only check always made); None if unread"""
+    now = float(now or time.time())
+    hit = _c549_ins.get(coin)
+    if hit and now - hit[0] < 1800:
+        return hit[1]
+    out = None
+    try:
+        r = requests.get(_C549_DCX_ONE, params={'pair': f'B-{coin}_USDT', 'margin_currency_short_name': 'INR'}, timeout=10)
+        d = r.json() if r.status_code == 200 else None
+        i = d.get('instrument', d) if isinstance(d, dict) else None
+        if isinstance(i, dict) and 'exit_only' in i:
+            tiers = sorted((float(k), float(v)) for k, v in (i.get('dynamic_safety_margin_details') or {}).items())
+            out = dict(exit_only=bool(i['exit_only']),
+                       maxlev=min(float(i.get('max_leverage_long') or 5), float(i.get('max_leverage_short') or 5)),
+                       mmr=(tiers[0][1] / 100.0) if tiers else 0.015,
+                       liq_fee=float(i.get('liquidation_fee') or 1.5) / 100.0)
+    except Exception:
+        out = None
+    if out is not None:
+        _c549_ins[coin] = (now, out)
+    return out
+
+
 def _c549_dcx_exit_only(coin, now=None):
     """C549: True when CoinDCX takes only CLOSING orders on the coin's rupee perpetual (its own `exit_only` flag).
     30 Oct 2026, 09:38 IST, after Binance's security incident: every CoinDCX futures market was close-only for some
@@ -23649,19 +23697,40 @@ def _c549_dcx_exit_only(coin, now=None):
     hit = _c549_eo.get(coin)
     if hit and now - hit[0] < 1800:
         return hit[1]
-    eo = None
-    try:
-        r = requests.get(_C549_DCX_ONE, params={'pair': f'B-{coin}_USDT', 'margin_currency_short_name': 'INR'}, timeout=10)
-        d = r.json() if r.status_code == 200 else None
-        i = d.get('instrument', d) if isinstance(d, dict) else None
-        if isinstance(i, dict) and 'exit_only' in i:
-            eo = bool(i['exit_only'])
-    except Exception:
-        eo = None
+    ins = _c549_dcx_instr(coin, now)                 # C554: one read gives close-only, leverage and maintenance
+    eo = ins.get('exit_only') if ins else None
     if eo is None:
         return False
     _c549_eo[coin] = (now, eo)
     return eo
+
+
+_C554_HL = {}                                     # C554: (coin, hour) -> the day's extremes, shared with the test copies
+
+
+def _c554_dcx_candles(coin, since_ms, now_ms):
+    """C554: CoinDCX's own hourly candles for the coin's rupee-margined futures (public, keyless; prices in USDT), or
+    None -- the CoinDCX leg's extremes when Binance's cannot be read"""
+    try:
+        r = requests.get('https://public.coindcx.com/market_data/candlesticks',
+                         params={'pair': f'B-{coin}_USDT', 'from': int(since_ms) // 1000, 'to': int(now_ms) // 1000,
+                                 'resolution': '60', 'pcode': 'f'}, timeout=10)
+        d = r.json() if r.status_code == 200 else None
+        return d.get('data') if isinstance(d, dict) and d.get('s') == 'ok' else None
+    except Exception:
+        return None
+
+
+def _c554_capital(cfg):
+    """C554: the live capital from data/ (never from this file): {"usd": <dollars>[, "max_pairs": <n>]} -> (usd,
+    max_pairs or None), or None when the file is missing, unreadable or not a positive amount"""
+    try:
+        d = json.load(open(os.path.join(BASE_PATH, str(getattr(cfg, 'C550_CAPITAL_FILE', 'c550_capital.json')))))
+        usd = float(d.get('usd') or 0)
+        mp = int(d.get('max_pairs') or 0)
+        return (usd, mp if mp > 0 else None) if usd > 0 else None
+    except Exception:
+        return None
 
 
 # C542: the plan's second exchange (C532_XV_VENUE) -- name, fee setting, default fee, public host, where its rent
@@ -23799,6 +23868,7 @@ class C524CrossVenue(_C501Store):
             if self.start_equity and want > 0 and abs(want - self.start_equity) > 0.005:
                 self.rebase(want)
             self.venue_moves = list(d.get('venue_moves') or [])[-10:]             # C542
+            self._mx = {str(k): list(v) for k, v in (d.get('mx') or {}).items()}  # C554: the day's minute extremes
             was = str(d.get('venue') or getattr(self, 'LEGACY_VENUE', 'pi42')).lower()
             if self.start_equity and self.on_pi42() and was in _C542_V2 and was != self.venue():
                 self.move_venue(was)
@@ -23968,6 +24038,7 @@ class C524CrossVenue(_C501Store):
             self.transfers, self.transfer_fees, self.reb_month = [], 0.0, ''   # C531: between the two venues
             self.venue_moves = []                                # C542: each change of the second exchange
             self.journal = []                                    # C544: the tax journal
+            self._mx = {}                                        # C554: each held coin's minute extremes since the run
         if save:
             self.save()
 
@@ -23979,7 +24050,8 @@ class C524CrossVenue(_C501Store):
                      side=self.side, rebased=self.rebased, transfers=self.transfers[-50:],
                      transfer_fees=self.transfer_fees, reb_month=self.reb_month,
                      venue=self.venue(), venue_moves=list(getattr(self, 'venue_moves', []) or [])[-10:],   # C542
-                     journal=list(getattr(self, 'journal', []) or [])[-_C544_J_MAX:])                     # C544
+                     journal=list(getattr(self, 'journal', []) or [])[-_C544_J_MAX:],                     # C544
+                     mx=dict(getattr(self, '_mx', {}) or {}))                                            # C554
             d.update(self._extra())                             # C538
         self._write(d)
 
@@ -24102,7 +24174,266 @@ class C524CrossVenue(_C501Store):
                             fee_d=float(jx.get('fee_d') or 0.0) + cost_d, fee_b=float(jx.get('fee_b') or 0.0) + cost_b,
                             fee_d_out=cost_d, fee_b_out=cost_b, fm=dict(jx.get('fm') or {}),
                             rates=jx.get('rates') or _c544_rates(self.cfg, self.venue()),
-                            carry=jx.get('carry'), pnl=float(p['pnl'])))
+                            carry=jx.get('carry'), pnl=float(p['pnl']), b_src='paper'))          # C554: whose figure
+
+    # ── C554 (B3, 15 Dec 2026): Round 26's I5T-k1.5 in paper, as research/r26_round26.py's sides6 ─────────────────
+    # CoinDCX's legs ISOLATED (each leg's own margin, notional / L; top-ups from the free balance; a leg at its
+    # maintenance liquidated, its isolated equity lost), C550's stops on both exchanges at 25% of the CURRENT half, and
+    # the TRIM (a pair grown past 1.5 x the target cut back to it). The operator accepted it on 4 Dec 2026
+    # (reports/2026-12-02_december_refresh.md); the order path (C550) runs the same rules with real orders.
+    def _c554_on(self):
+        return bool(getattr(self.cfg, 'C524_ISOLATED', True)) and self.venue() == 'coindcx'
+
+    def _c554_rules(self, coin):
+        """(L, maintenance): min(C550_DCX_LEVERAGE, the coin's maximum) and its first maintenance tier, from CoinDCX's
+        instrument data; Round 25's 5x and 1.5% when it cannot be read"""
+        ins = _c549_dcx_instr(coin) or {}
+        L = min(float(getattr(self.cfg, 'C550_DCX_LEVERAGE', 5.0)), float(ins.get('maxlev') or 5.0))
+        return max(1.0, L), float(ins.get('mmr') or 0.015)
+
+    def _c554_eqb(self, p, px=None):
+        """a CoinDCX leg's isolated equity: its margin (top-ups included) + its price result since the margin was set"""
+        px = p['b_px'] if px is None else px
+        return float(p.get('m') or 0.0) + p['b_qty'] * (px - float(p.get('b_p0m') or p['b_px']))
+
+    def _c554_free(self):
+        """CoinDCX's free balance: its account less every isolated leg's equity, at the last marks"""
+        return (self.start_equity / 2.0 + float(self.side.get('b', 0.0))
+                - sum(self._c554_eqb(p) for p in self.pairs.values() if p.get('m') is not None))
+
+    def _c554_margin(self, c, p):
+        """a leg's isolated margin posted at its current price (an entry, or a leg from before C554)"""
+        L, mmr = self._c554_rules(c)
+        p.update(m=abs(p['b_qty']) * p['b_px'] / L, u=0.0, L=L, mmr=mmr, b_p0m=p['b_px'])
+
+    def _c554_hl(self, c, p, since_ms, now_ms, dpx, bpx):
+        """(Delta high, Delta low, CoinDCX high, CoinDCX low) since the last run: Delta's hourly mark-price candles and
+        Binance's hourly candles (CoinDCX's prices are Binance's), with the last run's and today's marks; else the bot's
+        own minute marks (C550's watch); else None (the pair is only marked, as before). One read a coin an hour, shared:
+        a test copy running on the daily rule's own data (C539) uses the rule's read and never fetches its own"""
+        key = (c, int(now_ms) // 3600000)
+        out = _C554_HL.get(key, 'miss')
+        if out == 'miss':
+            out = None if getattr(self, '_shared_hl', False) else self._c554_fetch_hl(c, p, since_ms, now_ms)
+            if not getattr(self, '_shared_hl', False):
+                if len(_C554_HL) > 5000:
+                    _C554_HL.clear()
+                _C554_HL[key] = out
+        if out is None:
+            mx = (getattr(self, '_mx', None) or {}).get(c)
+            if mx and len(mx) == 4 and all(float(v or 0) > 0 for v in mx):
+                out = tuple(float(v) for v in mx)
+        if out is not None:
+            pd_ = [x for x in (p['d_px'], dpx) if x and x > 0]
+            pb_ = [x for x in (p['b_px'], bpx) if x and x > 0]
+            out = (max([out[0]] + pd_), min([out[1]] + pd_), max([out[2]] + pb_), min([out[3]] + pb_))
+        return out
+
+    def _c554_fetch_hl(self, c, p, since_ms, now_ms):
+        """the extremes from the exchanges' hourly candles since the last run: Delta's MARK candles; for the CoinDCX leg
+        Binance's (the paper marks CoinDCX's leg at Binance's prices), else CoinDCX's own; None when they cannot be read.
+        Checked on 15 Dec 2026: STRK's last 24 h -- Delta's mark high/low 0.04342 / 0.03780, CoinDCX's 0.04342 / 0.03776"""
+        try:
+            d = _c521_get('/v2/history/candles', {'resolution': '1h', 'symbol': 'MARK:' + p['d_sym'],
+                                                   'start': int(since_ms) // 1000, 'end': int(now_ms) // 1000}) or []
+            dh = [float(x['high']) for x in d if isinstance(x, dict) and x.get('high') is not None]
+            dl = [float(x['low']) for x in d if isinstance(x, dict) and x.get('low') is not None]
+            if not (dh and dl):
+                return None
+            b = _c516_bn_get(_C516_BN_FAPI, '/fapi/v1/klines', {'symbol': c + 'USDT', 'interval': '1h',
+                                                                'startTime': int(since_ms), 'endTime': int(now_ms),
+                                                                'limit': 1000})
+            bh = [float(x[2]) for x in b or [] if isinstance(x, (list, tuple)) and len(x) > 3]
+            bl = [float(x[3]) for x in b or [] if isinstance(x, (list, tuple)) and len(x) > 3]
+            if not (bh and bl) and self.venue() == 'coindcx':
+                x2 = _c554_dcx_candles(c, since_ms, now_ms) or []
+                bh = [float(x['high']) for x in x2 if isinstance(x, dict) and x.get('high') is not None]
+                bl = [float(x['low']) for x in x2 if isinstance(x, dict) and x.get('low') is not None]
+            if bh and bl:
+                return (max(dh), min(dl), max(bh), min(bl))
+        except Exception:
+            pass
+        return None
+
+    def _c554_day(self, dm, bm, now_ms):
+        """sides6's day for each pair held since the last run, BEFORE it is marked: top-ups at the CoinDCX leg's adverse
+        extreme from the free balance (shared pro rata); a CoinDCX leg whose equity there is at or below its maintenance
+        liquidated (its isolated equity lost; the Delta twin closed at its own extreme's gain, less slippage); a short leg
+        whose adverse move reached its stop (set at the last run) stopped (stop + slippage; the twin at the smaller of the
+        same move and its own extreme); the day's rent of such a pair is not booked (as sides6). Every figure is booked
+        here; the ledger's equity is changed by the run (its day result). Returns (result, price part, cost part, events)"""
+        if not self._c554_on():
+            return 0.0, 0.0, 0.0, []
+        slip = float(getattr(self.cfg, 'C524_STOP_SLIP', 0.05))
+        cb, cd = self.cost_b(), _C524_COST_D
+        hl, need = {}, {}
+        for c, p in self.pairs.items():
+            if p.get('m') is None or c not in self.prods:
+                continue
+            x = self._c554_hl(c, p, int(p.get('fund_from') or now_ms), now_ms, dm.get(p['d_sym'], 0.0),
+                              bm.get(c + 'USDT', 0.0))
+            if x is None:
+                continue
+            hl[c] = x
+            xb = x[3] if p['side'] > 0 else x[2]                 # the CoinDCX leg's adverse extreme: a long's low, a short's high
+            need[c] = max(0.0, abs(p['b_qty']) * xb / float(p.get('L') or 5.0) - self._c554_eqb(p, xb))
+        tot = sum(need.values())
+        if tot > 0:
+            f = min(1.0, max(0.0, self._c554_free()) / tot)
+            for c, a in need.items():
+                self.pairs[c]['m'] = float(self.pairs[c]['m']) + a * f
+                self.pairs[c]['u'] = float(self.pairs[c].get('u') or 0.0) + a * f
+        liq, stop = {}, {}
+        for c, x in hl.items():
+            p = self.pairs[c]
+            xb = x[3] if p['side'] > 0 else x[2]
+            mmr = float(p.get('mmr') or 0.015)
+            if self._c554_eqb(p, xb) <= mmr * abs(p['b_qty']) * xb:
+                q, p0, m_ = abs(p['b_qty']), float(p['b_p0m']), float(p['m'])
+                liq[c] = ((p0 - m_ / q) / (1 - mmr)) if p['side'] > 0 else ((p0 + m_ / q) / (1 + mmr))
+            a = p.get('stop_a')
+            if a is None:
+                continue
+            a = float(a)
+            hx, p_ = (x[0], p['d_px']) if p['side'] > 0 else (x[2], p['b_px'])
+            if a > 0 and (p_ <= 0 or hx / p_ - 1 < a):
+                continue
+            if c in liq and (p['side'] > 0 or liq[c] <= float(p.get('stop_px') or 0.0)):
+                continue                                         # sides6: the liquidation is kept (lower, or cautious)
+            liq.pop(c, None)
+            stop[c] = max(a, 0.0)
+        res = rp = rc = 0.0
+        ev = []
+        for c in sorted(stop) + sorted(liq):
+            p, x = self.pairs[c], hl[c]
+            n_d, n_b = abs(p['d_qty']) * p['cv'] * p['d_px'], abs(p['b_qty']) * p['b_px']
+            fee_liq = 0.0
+            if c in stop:
+                a = stop[c]
+                if p['side'] > 0:                                # Delta's short stopped; CoinDCX's long closed at once
+                    jb = x[2] / p['b_px'] - 1
+                    d1, b1 = p['d_px'] * (1 + a + slip), p['b_px'] * (1 + min(a, jb))
+                else:                                            # CoinDCX's short stopped; Delta's long closed at once
+                    jd = x[0] / p['d_px'] - 1
+                    d1, b1 = p['d_px'] * (1 + min(a, jd)), p['b_px'] * (1 + a + slip)
+                cost_d, cost_b, why = n_d * cd, n_b * cb, 'emergency stop'
+            else:
+                pl = liq[c]
+                mv = min(abs(pl / p['b_px'] - 1), abs((x[1] if p['side'] > 0 else x[0]) / p['d_px'] - 1))
+                d1, b1 = p['d_px'] * (1 - p['side'] * (mv - slip)), pl
+                fee_liq = max(0.0, self._c554_eqb(p, pl))       # what was left of the leg at that price: CoinDCX keeps it
+                cost_d, cost_b, why = n_d * cd, 0.0, 'liquidated'
+            dd = p['d_qty'] * p['cv'] * (d1 - p['d_px'])
+            db = p['b_qty'] * (b1 - p['b_px'])
+            r = dd + db - cost_d - cost_b - fee_liq
+            self.side['d'] += dd - cost_d
+            self.side['b'] += db - cost_b - fee_liq
+            self.price_pnl += dd + db
+            self.fees += cost_d + cost_b + fee_liq
+            p['pnl'] += r
+            jx = p.get('jx')
+            if isinstance(jx, dict):
+                jx['px_d'] = float(jx.get('px_d') or 0.0) + dd
+                jx['px_b'] = float(jx.get('px_b') or 0.0) + db
+            p['d_px'], p['b_px'] = d1, b1
+            self._c544_close(c, p, why, now_ms, abs(p['d_qty']) * p['cv'] * d1, cost_d, cost_b + fee_liq)
+            self.closed = (self.closed + [dict(coin=c, why=why, days=round((now_ms - p['opened']) / _C488_DAY, 1),
+                                               pnl=round(p['pnl'], 4), funding=round(p['funding'], 4))])[-200:]
+            del self.pairs[c]
+            self.trades += 1
+            res += r; rp += dd + db; rc += cost_d + cost_b + fee_liq
+            ev.append(f"{c} ({why}, {'+' if r >= 0 else '-'}${abs(r):.2f})")
+        return res, rp, rc, ev
+
+    def _c554_trims(self, now_ms):
+        """sides6's trim, after the exits and before the entries: a pair whose larger leg is above C524_TRIM_K x the
+        target (the bet x today's equity) is cut back to the target -- Delta to max(1, round(target / (contract x
+        price))) contracts, CoinDCX re-matched at today's prices, never larger than it was; both cuts' costs paid. The
+        cut part is journalled as closed (its share of the price result and the entry fees, plus the cut's costs); the
+        rest stays open. Its isolated margin is re-posted at the new size. Returns (cost, lines)"""
+        k = float(getattr(self.cfg, 'C524_TRIM_K', 1.5) or 0.0)
+        if not self._c554_on() or k <= 0:
+            return 0.0, [], []
+        tgt = self.bet() * self.eq
+        cb, cd = self.cost_b(), _C524_COST_D
+        cost_all, lines, coins = 0.0, [], []
+        for c, p in sorted(self.pairs.items()):
+            dpx, bpx = p['d_px'], p['b_px']
+            n_d, n_b = abs(p['d_qty']) * p['cv'] * dpx, abs(p['b_qty']) * bpx
+            if tgt <= 0 or dpx <= 0 or bpx <= 0 or max(n_d, n_b) <= k * tgt:
+                continue
+            k0 = int(round(abs(p['d_qty'])))
+            k2 = max(1, int(round(tgt / (p['cv'] * dpx))))
+            if k0 <= 0 or k2 >= k0:
+                continue
+            qb0 = abs(p['b_qty'])
+            q2 = min(k2 * p['cv'] * dpx / bpx, qb0)              # re-matched at today's prices; never larger
+            fd, fb = (k0 - k2) / k0, ((qb0 - q2) / qb0 if qb0 > 0 else 0.0)
+            c_d, c_b = (k0 - k2) * p['cv'] * dpx * cd, (qb0 - q2) * bpx * cb
+            self.side['d'] -= c_d
+            self.side['b'] -= c_b
+            e0, fr0 = self._c554_eqb(p), self._c554_free()      # sides6: after the cut's costs, before the new size
+            jx = p.get('jx') if isinstance(p.get('jx'), dict) else None
+            if jx is not None:
+                px_d, px_b = float(jx.get('px_d') or 0.0), float(jx.get('px_b') or 0.0)
+                fe_d, fe_b, n_in = float(jx.get('fee_d') or 0.0), float(jx.get('fee_b') or 0.0), float(jx.get('n_in') or 0.0)
+                part = dict(t='close', coin=c, why='trim', venue=jx.get('venue') or self.v2(), side=int(p['side']),
+                            d_sym=p['d_sym'], d_qty=float(p['d_qty']) * fd, b_qty=float(p['b_qty']) * fb, cv=float(p['cv']),
+                            opened=int(jx.get('opened') or p.get('opened') or now_ms), closed=int(now_ms),
+                            d_px0=float(jx.get('d_px0') or 0.0), b_px0=float(jx.get('b_px0') or 0.0),
+                            d_px1=float(dpx), b_px1=float(bpx), n_in=n_in * fd, n_out=(k0 - k2) * p['cv'] * dpx,
+                            px_d=px_d * fd, px_b=px_b * fb, fee_d=fe_d * fd + c_d, fee_b=fe_b * fb + c_b,
+                            fee_d_out=c_d, fee_b_out=c_b, fm={},
+                            rates=jx.get('rates') or _c544_rates(self.cfg, self.venue()), carry=None, b_src='paper')
+                part['pnl'] = part['px_d'] + part['px_b'] - part['fee_d'] - part['fee_b']
+                self._c544_log(part)
+                jx.update(px_d=px_d * (1 - fd), px_b=px_b * (1 - fb), fee_d=fe_d * (1 - fd), fee_b=fe_b * (1 - fb),
+                          n_in=n_in * (1 - fd))
+                p['pnl'] -= part['pnl'] + c_d + c_b              # the open pair keeps only what is still open
+            else:
+                p['pnl'] -= c_d + c_b
+            sg = 1 if p['b_qty'] >= 0 else -1
+            p['d_qty'] = float((1 if p['d_qty'] > 0 else -1) * k2)
+            p['b_qty'] = sg * q2
+            p['notional'] = round(k2 * p['cv'] * dpx, 2)
+            p['trims'] = int(p.get('trims') or 0) + 1
+            if p.get('m') is not None:                           # sides6: the margin re-posted at the new size
+                want = q2 * bpx / float(p.get('L') or 5.0)
+                p.update(m=want if fr0 + e0 >= want else e0 + max(0.0, fr0), u=0.0, b_p0m=bpx)
+            self.fees += c_d + c_b
+            self.eq -= c_d + c_b
+            cost_all += c_d + c_b
+            self.trades += 1
+            lines.append(f"{c} {k0}->{k2} contracts (${max(n_d, n_b):.0f} > {k:g} x ${tgt:.0f})")
+            coins.append(c)
+        return cost_all, lines, coins
+
+    def _c554_returns(self):
+        """sides6: top-ups a leg no longer needs go back to the free balance at the run"""
+        for c, p in self.pairs.items():
+            u = float(p.get('u') or 0.0)
+            if u <= 0 or p.get('m') is None:
+                continue
+            up = p['b_qty'] * (p['b_px'] - float(p['b_p0m']))
+            r = max(0.0, min(u, float(p['m']) + min(0.0, up) - abs(p['b_qty']) * p['b_px'] / float(p['L'])))
+            p['m'] = float(p['m']) - r
+            p['u'] = u - r
+
+    def _c554_stops(self):
+        """C550's stops as sides6 sets them at the run: each short leg where its account would be at C550_STOP_LEVEL
+        (25%) of the CURRENT half if this coin alone moved -- stop_a (the move) and stop_px (the price)"""
+        lvl = float(getattr(self.cfg, 'C550_STOP_LEVEL', 0.25))
+        half0 = self.start_equity / 2.0
+        ed, eb = half0 + float(self.side.get('d', 0.0)), half0 + float(self.side.get('b', 0.0))
+        half = (ed + eb) / 2.0
+        for c, p in self.pairs.items():
+            if p['side'] > 0:
+                px, n_, acct = p['d_px'], abs(p['d_qty']) * p['cv'] * p['d_px'], ed
+            else:
+                px, n_, acct = p['b_px'], abs(p['b_qty']) * p['b_px'], eb
+            a = (acct - lvl * half) / n_ if (px > 0 and n_ > 0) else None
+            p['stop_a'] = a
+            p['stop_px'] = px * (1 + a) if a is not None else None
 
     def due(self, now=None):
         now = now or datetime.utcnow()
@@ -24180,6 +24511,15 @@ class C524CrossVenue(_C501Store):
         sig = self._signals(got, coins, today)
         day_pnl, n_fund = 0.0, 0
         d_fund = d_price = d_cost = 0.0                              # C536: the day's result in its parts, for the page
+        # 0. C554: legs from before C554 get their isolated margin; then the day's extremes -- top-ups, liquidations,
+        # stops (sides6), booked before the rest is marked
+        ev554 = []
+        if self._c554_on():
+            for c, p in self.pairs.items():
+                if p.get('m') is None:
+                    self._c554_margin(c, p)
+            r554, rp554, rc554, ev554 = self._c554_day(dm, bm, now_ms)
+            day_pnl += r554; d_price += rp554; d_cost += rc554
         # 1. mark what is held: each leg at its venue's mark, plus each leg's settled funding since
         for c, p in list(self.pairs.items()):
             fD_rec, b_rec = got.get(c, ({}, {}, [], None))[2], got.get(c, ({}, {}, [], None))[3]
@@ -24261,8 +24601,11 @@ class C524CrossVenue(_C501Store):
                 del self.pairs[c]
                 self.trades += 1
                 out.append(f"{c} ({why})")
+        # 2b. C554: the trim (after the exits, before the entries)
+        tcost, trims, trim_coins = self._c554_trims(now_ms)
+        day_pnl -= tcost; d_cost += tcost
         # 3. entries: the widest spreads first
-        inn, small, capped, shut = [], [], [], []
+        inn, small, capped, shut, nomargin = [], [], [], [], []
         room = self.n_pairs() - len(self.pairs)
         k_max = self.same_cap()                                        # C546: at most this many facing one way
         n_way = {1: sum(1 for q in self.pairs.values() if q['side'] > 0), -1: sum(1 for q in self.pairs.values() if q['side'] < 0)}
@@ -24289,6 +24632,9 @@ class C524CrossVenue(_C501Store):
             nd = k * p_['cv'] * dpx
             side = 1 if sig[c] > 0 else -1                         # +1: Delta dearer for longs -> short Delta
             cb = self.cost_b()
+            if self._c554_on() and self._c554_free() < nd / self._c554_rules(c)[0] + nd * cb:
+                nomargin.append(c)                                   # C554: CoinDCX's free balance cannot post its margin
+                continue
             cost = nd * (cb + _C524_COST_D)
             self.side['b'] -= nd * cb; self.side['d'] -= nd * _C524_COST_D
             self.fees += cost; self.eq -= cost; day_pnl -= cost; d_cost += cost
@@ -24298,10 +24644,16 @@ class C524CrossVenue(_C501Store):
                                  jx=dict(opened=now_ms, d_px0=dpx, b_px0=bpx, n_in=nd, fee_d=nd * _C524_COST_D,
                                          fee_b=nd * cb, px_d=0.0, px_b=0.0, fm={}, venue=self.v2(),
                                          rates=_c544_rates(self.cfg, self.venue()), carry=None))   # C544
+            if self._c554_on():
+                self._c554_margin(c, self.pairs[c])                  # C554: its isolated margin, notional / L
             self.trades += 1
             room -= 1
             n_way[side] += 1
             inn.append(f"{c} {'short Delta/long ' + self.v2() if side > 0 else 'long Delta/short ' + self.v2()} {100 * sig[c]:+.0f}%/yr")
+        if self._c554_on():                                          # C554: top-ups returned; tomorrow's stops; the day's
+            self._c554_returns()                                     # minute extremes start again
+            self._c554_stops()
+            self._mx = {}
         if eq0 > 0:
             dk = today // _C488_DAY * _C488_DAY                     # C538: by day (a test rule decides 3 times a day)
             self.daily[dk] = self.daily.get(dk, 0.0) + day_pnl / eq0
@@ -24318,7 +24670,10 @@ class C524CrossVenue(_C501Store):
                                                             if tr else None),
                          capped=capped[:10], same_max=k_max, n_short_delta=n_way[1], n_long_delta=n_way[-1],  # C546
                          jump=self.jump_risk(),                                                                  # C547
-                         gaps=gaps, shut=shut[:10])                                                              # C549
+                         gaps=gaps, shut=shut[:10],                                                              # C549
+                         trims=trims, stopped=ev554, nomargin=nomargin[:10],                                     # C554
+                         trim_coins=trim_coins, stop_coins=[e.split(' ', 1)[0] for e in ev554],
+                         free_b=round(self._c554_free(), 2) if self._c554_on() else None)
         return day_pnl
 
     def tick(self):
@@ -24349,6 +24704,9 @@ class C524CrossVenue(_C501Store):
                         f"{' | held, no spread today (records did not load): ' + ', '.join(inf['gaps']) if inf.get('gaps') else ''}"
                         f"{' | not opened, ' + self.v2() + ' takes closing orders only: ' + ', '.join(inf['shut']) if inf.get('shut') else ''}"
                         f"{' | held back (' + str(inf.get('same_max')) + ' already face that way): ' + ', '.join(inf['capped'][:5]) if inf.get('capped') else ''}"
+                        f"{' | trimmed (1.5x the target): ' + '; '.join(inf['trims']) if inf.get('trims') else ''}"            # C554
+                        f"{' | closed by the day: ' + '; '.join(inf['stopped']) if inf.get('stopped') else ''}"
+                        f"{' | not opened, ' + self.v2() + ' free balance short for its margin: ' + ', '.join(inf['nomargin']) if inf.get('nomargin') else ''}"
                         + self._jump_text(inf.get('jump'))                                    # C547
                         + f" [{time.time() - t0:.0f}s]")
         except Exception as ex:
@@ -24408,6 +24766,10 @@ class C524CrossVenue(_C501Store):
         if why is None or amt <= fee:
             return None
         src, dst = ('b', 'd') if eb > ed else ('d', 'b')
+        if src == 'b' and self._c554_on():                       # C554: only what its isolated legs leave free
+            amt = min(amt, max(0.0, self._c554_free() - fee))
+            if amt <= fee:
+                return None
         self.side[src] -= amt + fee
         self.side[dst] += amt
         self.eq -= fee
@@ -24813,6 +25175,7 @@ class C538TestRule(C524CrossVenue):
         # C539: within the same clock hour as the daily rule's fetch -- its records run to its own run,
         # and a 1-hour coin settles again on the hour
         if g and g.get('cut') == today and int(time.time()) // 3600 == int(float(g.get('t') or 0)) // 3600:
+            self._shared_hl = True                           # C554: and its day's extremes (never a second fetch)
             self.prods = m.prods                             # the daily rule's own records and prices
             if not dcx:
                 self.pi42 = m.pi42
@@ -24823,6 +25186,7 @@ class C538TestRule(C524CrossVenue):
             # the CoinDCX copy filters by its own list (run() opens only coins in self.pi42)
             return g['coins'], g['got'], g['bm'], g['dm'], (self.pi42_refresh() if dcx else g['p42'])
         e = self.bot.c488
+        self._shared_hl = False                              # C554: its own run, its own extremes
         if not m.refresh_products():
             raise RuntimeError("Delta's product list did not load")
         self.prods = m.prods
@@ -25878,7 +26242,13 @@ _C550_PATHS = {                            # (method, path) each exchange may be
                 ('POST', '/exchange/v1/derivatives/futures/positions/create_tpsl'),
                 ('POST', '/exchange/v1/derivatives/futures/positions/cancel_all_open_orders'),
                 ('POST', '/exchange/v1/derivatives/futures/positions/transactions'),
-                ('POST', '/exchange/v1/derivatives/futures/trades')},
+                ('POST', '/exchange/v1/derivatives/futures/trades'),
+                # C554 (B3): I5T-k1.5's isolated CoinDCX legs -- the leverage before each entry, the top-ups and their
+                # return (whole rupees, by position id), and the futures wallet's free balance
+                ('POST', '/exchange/v1/derivatives/futures/positions/update_leverage'),
+                ('POST', '/exchange/v1/derivatives/futures/positions/add_margin'),
+                ('POST', '/exchange/v1/derivatives/futures/positions/remove_margin'),
+                ('GET', '/exchange/v1/derivatives/futures/wallets')},
 }
 _C550_NAME = {'delta': 'Delta India', 'coindcx': 'CoinDCX'}
 _C550_C540 = {'delta': 'delta_india', 'coindcx': 'coindcx'}
@@ -25919,11 +26289,22 @@ def _c550_instrument(coin):
         i = d.get('instrument', d) if isinstance(d, dict) else None
         if not isinstance(i, dict) or 'quantity_increment' not in i:
             return None
+        tiers = sorted((float(k), float(v)) for k, v in (i.get('dynamic_safety_margin_details') or {}).items())
         return dict(step=float(i.get('quantity_increment') or 0), min_notional=float(i.get('min_notional') or 0),
                     taker=float(i.get('taker_fee') or 0) / 100.0, maker=float(i.get('maker_fee') or 0) / 100.0,
-                    exit_only=bool(i.get('exit_only')), status=str(i.get('status') or ''))
+                    exit_only=bool(i.get('exit_only')), status=str(i.get('status') or ''),
+                    # C554: the leverage cap and the first maintenance tier (Round 25 read them the same way)
+                    maxlev=min(float(i.get('max_leverage_long') or 5), float(i.get('max_leverage_short') or 5)),
+                    mmr=(tiers[0][1] / 100.0) if tiers else 0.015,
+                    liq_fee=float(i.get('liquidation_fee') or 1.5) / 100.0)
     except Exception:
         return None
+
+
+def _c554_levnum(L):
+    """C554: a leverage as CoinDCX's order takes it (a whole number when it is one)"""
+    L = float(L)
+    return int(L) if L.is_integer() else L
 
 
 class _C550Sim:
@@ -25936,9 +26317,16 @@ class _C550Sim:
         self.pos, self.orders, self.fills, self.log = {}, {}, [], []
         self.n = 0
         self.faults = {}                             # path-key -> list of ('refuse', code, msg) / ('timeout',) / ('partial', f)
-        self.cross = True
+        self.cross = True                            # Delta: the account's margin mode (cross)
         self.funding = []                            # (ms, coin, amount) rent records the exchange shows
         self.inr = 102.0                             # C551: CoinDCX's Rs per USDT on its orders and fills
+        # C554 (CoinDCX): each position is ISOLATED at the leverage its order carried (update_leverage first), with its
+        # own margin in USDT ("all the margin values are in USDT for INR futures"); the wallet is in rupees
+        self.order_mtype = None                      # None: an order fills on the margin type it asks for; 'crossed': forced
+        self.pos_mtype = None                        # None: positions show their own type; 'crossed' / 'null' (NULL): forced
+        self.lev, self.maxlev, self.mmr = {}, {}, {} # coin -> the leverage set; the coin's cap; its maintenance (tests)
+        self.balance = 0.0                           # the futures wallet's rupees (the dry run sets it from the plan)
+        self.tx = []                                 # positions/transactions: CoinDCX's own records, rupees
 
     def _id(self):
         self.n += 1
@@ -25948,15 +26336,63 @@ class _C550Sim:
         q = self.faults.get(key) or []
         return q.pop(0) if q else None
 
-    def _fill(self, coin, qty, px, kind='normal', oid=None):
+    def _fill(self, coin, qty, px, kind='normal', oid=None, lev=None, mtype=None):
         p = self.pos.setdefault(coin, dict(qty=0.0, px=0.0, id=self._id() + '-pos'))
-        q0 = p['qty']
+        q0, m0, real = p['qty'], float(p.get('margin') or 0.0), 0.0
         if q0 == 0 or (q0 > 0) == (qty > 0):
             p['px'] = (p['px'] * abs(q0) + px * abs(qty)) / max(abs(q0) + abs(qty), 1e-12)
+            if self.venue == 'coindcx':                     # C554: the leg's own margin, quantity x price / L
+                L = float(lev or p.get('lev') or self.lev.get(coin) or 5.0)
+                p.update(lev=L, mtype=mtype or p.get('mtype') or 'isolated', margin=m0 + abs(qty) * px / L)
+        else:
+            cq = min(abs(qty), abs(q0))
+            real = cq * (px - p['px']) * (1 if q0 > 0 else -1)
+            if self.venue == 'coindcx' and q0:
+                p['margin'] = m0 * (1 - cq / abs(q0))       # a reduction releases its share of the margin
         p['qty'] = q0 + qty
+        pid = p['id']
         if abs(p['qty']) < 1e-12:
             self.pos.pop(coin, None)
         self.fills.append(dict(coin=coin, qty=qty, px=px, kind=kind, order_id=oid, at=time.time()))
+        if self.venue == 'coindcx':                         # C554: CoinDCX's own record of the trade (rupees)
+            fee = abs(qty) * px * 0.0005 * 1.18 * self.inr
+            if kind == 'liquidation':
+                fee = max(0.0, (m0 + real) * self.inr)      # what was left of the isolated margin: CoinDCX keeps it
+            self.balance += real * self.inr - fee
+            self.tx.append(dict(stage={'exit': 'exit', 'stop': 'tpsl_exit', 'liquidation': 'liquidation'}.get(kind, 'default'),
+                                amount=round(real * self.inr, 8), fee_amount=round(fee, 8), pair=f'B-{coin}_USDT',
+                                position_id=pid, created_at=int(time.time() * 1000), price_in_inr=1.0,
+                                margin_currency_short_name='INR', source='system' if kind == 'liquidation' else 'user'))
+
+    def _pos_mt(self, p):
+        if self.pos_mtype == 'null':
+            return None
+        return self.pos_mtype or p.get('mtype') or 'isolated'
+
+    def locked_inr(self):
+        return sum(float(p.get('margin') or 0.0) for p in self.pos.values()) * self.inr
+
+    def liq_px(self, coin):
+        """C554: an isolated CoinDCX leg's liquidation price (equity = maintenance x notional), or None"""
+        p = self.pos.get(coin)
+        if not p or self.venue != 'coindcx' or not p.get('margin') or self._pos_mt(p) == 'crossed':
+            return None
+        q, mmr = abs(p['qty']), float(self.mmr.get(coin, 0.015))
+        return (p['px'] - p['margin'] / q) / (1 - mmr) if p['qty'] > 0 else (p['px'] + p['margin'] / q) / (1 + mmr)
+
+    def tick(self):
+        """C554 (dry): what the exchange does between the bot's calls -- resting stops and isolated liquidation prices
+        checked against the marks; returns [(coin, 'stop' | 'liquidation')]"""
+        out = []
+        for c in list(self.pos):
+            try:
+                mk = float(self.mark(c) or 0.0)
+            except Exception:
+                mk = 0.0
+            r = self.jump(c, mk) if mk > 0 else None
+            if r:
+                out.append((c, r))
+        return out
 
     def request(self, method, url, headers=None, data=None, params=None, timeout=None):
         path = url.split('://', 1)[-1].split('/', 1)[-1]
@@ -26042,6 +26478,10 @@ class _C550Sim:
             coin = str(o['pair'])[2:-5]
             if getattr(self, 'exit_only', set()) and coin in self.exit_only:
                 return _C550Resp(422, {'status': 'error', 'message': 'Market is in exit-only mode'})
+            lv = o.get('leverage')                          # C554: "Order leverage must be equal to position leverage"
+            if lv is not None and coin in self.lev and float(lv) != float(self.lev[coin]):
+                return _C550Resp(422, {'status': 'error', 'message': 'Order leverage must be equal to position leverage'})
+            mt = self.order_mtype or o.get('position_margin_type') or 'isolated'
             sgn = 1 if o['side'] == 'buy' else -1
             q = float(o['total_quantity']) * part
             px = self.mark(coin)
@@ -26049,14 +26489,14 @@ class _C550Sim:
             od = dict(id=oid, pair=o['pair'], side=o['side'], status='filled' if part >= 1 else 'partially_filled',
                       order_type=o['order_type'], total_quantity=float(o['total_quantity']), avg_price=px,
                       remaining_quantity=float(o['total_quantity']) - q, fee_amount=round(q * px * 0.0005 * 1.18, 8),
-                      position_margin_type=('crossed' if self.cross else 'isolated'),
+                      position_margin_type=mt, leverage=lv,
                       margin_currency_short_name=o.get('margin_currency_short_name'), stage='default',
                       settlement_currency_conversion_price=self.inr)
             if o['order_type'] in ('stop_market', 'stop_limit'):
                 od.update(status='untriggered', avg_price=0.0, remaining_quantity=float(o['total_quantity']),
                           stop_price=o.get('stop_price'))
             elif q > 0:
-                self._fill(coin, sgn * q, px, oid=oid)
+                self._fill(coin, sgn * q, px, oid=oid, lev=float(lv) if lv is not None else None, mtype=mt)
             self.orders[oid] = od
             return _C550Resp(200, [dict(od)])
         if path == P + '/orders':
@@ -26068,10 +26508,45 @@ class _C550Sim:
             if o and o['status'] in ('open', 'partially_filled', 'untriggered', 'init'):
                 o['status'] = 'cancelled'
             return _C550Resp(200, {'message': 'success', 'status': 200})
-        if path == P + '/positions':
+        if path == P + '/positions':                        # C554: the docs' field is margin_type (NULL = isolated)
             return _C550Resp(200, [dict(id=p['id'], pair=f'B-{c}_USDT', active_pos=p['qty'], avg_price=p['px'],
-                                        position_margin_type='crossed' if self.cross else 'isolated',
+                                        margin_type=self._pos_mt(p), leverage=p.get('lev'),
+                                        locked_margin=round(float(p.get('margin') or 0.0), 8),
+                                        liquidation_price=self.liq_px(c), mark_price=self.mark(c),
                                         margin_currency_short_name='INR') for c, p in self.pos.items()])
+        if path == P + '/positions/update_leverage':
+            c = str(body.get('pair') or '')[2:-5]
+            L = body.get('leverage')
+            if not c or not isinstance(L, str):
+                return _C550Resp(400, {'status': 'error', 'message': 'leverage must be a string; pair is required'})
+            if float(L) > float(self.maxlev.get(c, 10.0)):
+                return _C550Resp(400, {'status': 'error',
+                                       'message': f'Max allowed leverage for current position size = {self.maxlev.get(c, 10.0):g}'})
+            self.lev[c] = float(L)
+            return _C550Resp(200, {'message': 'success', 'status': 200, 'code': 200})
+        if path in (P + '/positions/add_margin', P + '/positions/remove_margin'):
+            c = next((c for c, p in self.pos.items() if p['id'] == body.get('id')), None)
+            amt = body.get('amount')
+            if c is None:
+                return _C550Resp(422, {'status': 'error', 'message': 'Cannot change margin for an inactive position'})
+            if not isinstance(amt, int) or isinstance(amt, bool) or amt <= 0:
+                return _C550Resp(400, {'status': 'error', 'message': 'amount must be a positive integer'})
+            p = self.pos[c]
+            if path.endswith('/add_margin'):
+                if amt > self.balance - self.locked_inr() + 1e-9:
+                    return _C550Resp(400, {'status': 'error', 'message': 'Insufficient funds'})
+                p['margin'] = float(p.get('margin') or 0.0) + amt / self.inr
+            else:
+                mk = float(self.mark(c) or p['px'])
+                up = p['qty'] * (mk - p['px'])
+                avail = float(p.get('margin') or 0.0) + min(0.0, up) - abs(p['qty']) * mk / float(p.get('lev') or 5.0)
+                if amt > avail * self.inr + 1e-9:
+                    return _C550Resp(422, {'status': 'error', 'message': 'Cannot remove margin more than available in position'})
+                p['margin'] = float(p.get('margin') or 0.0) - amt / self.inr
+            return _C550Resp(200, {'message': 'success', 'status': 200, 'code': 200})
+        if path == P + '/wallets':
+            return _C550Resp(200, [dict(currency_short_name='INR', balance=round(self.balance, 4),
+                                        locked_balance=round(self.locked_inr(), 4))])
         if path == P + '/positions/exit':
             c = next((c for c, p in self.pos.items() if p['id'] == body.get('id')), None)
             if c is None:
@@ -26100,8 +26575,13 @@ class _C550Sim:
                                         settlement_currency_conversion_price=self.inr, margin_currency_short_name='INR')
                                    for x in self.fills])
         if path == P + '/positions/transactions':
-            return _C550Resp(200, [dict(stage='funding', amount=a, pair=f'B-{c}_USDT', created_at=ms, price_in_inr=1.0,
-                                        margin_currency_short_name='INR') for ms, c, a in self.funding])
+            st = str(body.get('stage') or 'all')
+            recs = [dict(stage='funding', amount=a, fee_amount=0.0, pair=f'B-{c}_USDT', created_at=ms, price_in_inr=1.0,
+                         position_id=(self.pos.get(c) or {}).get('id'), margin_currency_short_name='INR')
+                    for ms, c, a in self.funding] + [dict(x) for x in self.tx]
+            if st != 'all':
+                recs = [x for x in recs if x['stage'] in st.split(',')]
+            return _C550Resp(200, recs)
         return _C550Resp(404, {'status': 'error', 'message': 'not_found'})
 
     def jump(self, coin, new_mark, liq_at=None):
@@ -26121,6 +26601,8 @@ class _C550Sim:
                 else:
                     o['status'] = 'filled'
                 return 'stop'
+        if liq_at is None and self.venue == 'coindcx':
+            liq_at = self.liq_px(coin)                      # C554: an isolated leg at its own liquidation price
         if liq_at is not None and ((held < 0 and new_mark >= liq_at) or (held > 0 and new_mark <= liq_at)):
             oid = self._id()
             if self.venue == 'coindcx':
@@ -26198,11 +26680,23 @@ class C550Venue:
                                                     stop_order_type='stop_loss_order', stop_price=f'{stop_px:.8g}',
                                                     stop_trigger_method='mark_price', reduce_only=True, client_order_id=cid))
 
-    def dcx_market(self, coin, qty, side):
-        return self.call('POST', '/exchange/v1/derivatives/futures/orders/create',
-                         dict(order=dict(side=side, pair=f'B-{coin}_USDT', order_type='market_order', total_quantity=qty,
-                                         notification='no_notification', margin_currency_short_name='INR',
-                                         position_margin_type='crossed')))
+    def dcx_market(self, coin, qty, side, leverage=None, margin_type='isolated'):
+        """C554: CoinDCX's legs are ISOLATED (I5T-k1.5), at the leverage set by dcx_leverage just before"""
+        o = dict(side=side, pair=f'B-{coin}_USDT', order_type='market_order', total_quantity=qty,
+                 notification='no_notification', margin_currency_short_name='INR', position_margin_type=margin_type)
+        if leverage:
+            o['leverage'] = _c554_levnum(leverage)
+        return self.call('POST', '/exchange/v1/derivatives/futures/orders/create', dict(order=o))
+
+    def dcx_leverage(self, coin, L):
+        """C554: positions/update_leverage -- the leverage as a string, the pair, INR (all three as the docs say)"""
+        return self.call('POST', '/exchange/v1/derivatives/futures/positions/update_leverage',
+                         dict(pair=f'B-{coin}_USDT', leverage=f'{float(L):g}', margin_currency_short_name='INR'))
+
+    def dcx_margin(self, pos_id, rupees, add=True):
+        """C554: positions/add_margin or remove_margin -- the position id and an INTEGER amount in rupees"""
+        return self.call('POST', '/exchange/v1/derivatives/futures/positions/' + ('add_margin' if add else 'remove_margin'),
+                         dict(id=pos_id, amount=int(rupees)))
 
 
 class C550OrderPath:
@@ -26218,6 +26712,10 @@ class C550OrderPath:
         self._said = {}
         self._rates = None                       # C551: the last good (Delta Rs/$, CoinDCX Rs/USDT)
         self.sims = {'delta': _C550Sim('delta', self._mark_d), 'coindcx': _C550Sim('coindcx', self._mark_b)}
+        self._why, self._ev, self._boot_day = {}, [], ''   # C554: today's explained gaps, the watch's closes, the boot
+        self._acct_at, self.acct = 0.0, {}       # C555: the 5-minute account check
+        self._said_coin = {}
+        self.cmp = {}                            # C554: the daily comparison with the paper (and the clean-day run)
         self._load()
 
     def _rt(self):
@@ -26233,9 +26731,11 @@ class C550OrderPath:
         return bool(getattr(self.cfg, 'C550_ORDERS', True))
 
     def live(self):
-        """real orders only with THE LOCK open AND cross margin confirmed on both exchanges"""
+        """real orders only with THE LOCK open AND the margin set-up confirmed on both exchanges (C554: Delta on cross,
+        CoinDCX's legs isolated -- C550_MARGIN_CONFIRMED). Read from the settings only, so it never changes mid-order;
+        the capital file is a gate on new pairs (open_gates), not part of this"""
         return (bool(getattr(self.cfg, 'C550_LIVE_OK', False))
-                and set(getattr(self.cfg, 'C550_CROSS_CONFIRMED', ()) or ()) >= {'delta', 'coindcx'})
+                and set(getattr(self.cfg, 'C550_MARGIN_CONFIRMED', ()) or ()) >= {'delta', 'coindcx'})
 
     def venue(self, v):
         if self.live():
@@ -26273,6 +26773,7 @@ class C550OrderPath:
             d = {}
         self.legs, self.intents = dict(d.get('legs') or {}), dict(d.get('intents') or {})
         self.halt, self.plan_day = str(d.get('halt') or ''), str(d.get('plan_day') or '')
+        self.cmp = dict(d.get('cmp') or {})                                                              # C554
         try:
             self.led = json.load(open(self._file()))
         except Exception:
@@ -26285,7 +26786,7 @@ class C550OrderPath:
     def save(self):
         with self._lock:
             d = dict(legs=self.legs, intents=dict(list(self.intents.items())[-400:]), halt=self.halt,
-                     plan_day=self.plan_day, at=time.time())
+                     plan_day=self.plan_day, at=time.time(), cmp=self.cmp)
             for name, obj in (('c550_orders.json', d), (os.path.basename(self._file()), self.led)):
                 p = os.path.join(BASE_PATH, name)
                 try:
@@ -26303,6 +26804,9 @@ class C550OrderPath:
 
     def _say(self, text, alert=False):
         self.events = (self.events + [dict(at=time.time(), text=text, alert=alert)])[-200:]
+        m = re.match(r'^([A-Z0-9]+): (.+)$', str(text))
+        if m:                                                # C554: each coin's last line (a refusal's stated cause)
+            self._said_coin[m.group(1)] = m.group(2)
         (logger.warning if alert else logger.info)(("🚨 C550 ALERT: " if alert else "   \U0001f9fe C550 ") +
                                                    ("(dry) " if not self.live() else "") + text)
 
@@ -26330,6 +26834,8 @@ class C550OrderPath:
         if os.path.exists(os.path.join(BASE_PATH, 'c550_kill')):
             why.append('the kill switch is on (data/c550_kill)')
         why += self.keys_ok()
+        if self.live() and _c554_capital(self.cfg) is None:
+            why.append('no capital setting (data/c550_capital.json): live needs it')       # C554
         if coin is not None:
             ins = _c550_instrument(coin)
             if ins is None:
@@ -26371,13 +26877,26 @@ class C550OrderPath:
         q = self.dcx_qty(abs(contracts) * cv * dpx, rates, bpx, ins)
         if q <= 0:
             self._say(f"{coin}: not opened -- the CoinDCX leg is under its minimum")
+            self._why[coin] = "CoinDCX's leg under its minimum"
             return None
         b_side = 'buy' if side > 0 else 'sell'           # side +1: short Delta / long CoinDCX
         key = f"{day}:{coin}:open"
-        self._intent(key, coin=coin, side=side, stage='coindcx sending', qty=q, contracts=contracts)
+        # C554: I5T-k1.5 -- the CoinDCX leg ISOLATED at L = min(C550_DCX_LEVERAGE, the coin's own maximum), set first
+        L = max(1.0, min(float(getattr(self.cfg, 'C550_DCX_LEVERAGE', 5.0)), float(ins.get('maxlev') or 5.0)))
+        self._intent(key, coin=coin, side=side, stage='coindcx leverage', qty=q, contracts=contracts, L=L)
         dcx = self.venue('coindcx')
+        if not self.live():
+            self.sims['coindcx'].maxlev.setdefault(coin, float(ins.get('maxlev') or 5.0))
+            self.sims['coindcx'].mmr.setdefault(coin, float(ins.get('mmr') or 0.015))
         try:
-            r = dcx.dcx_market(coin, q, b_side)
+            dcx.dcx_leverage(coin, L)
+        except (C550Refused, C550Timeout) as ex:
+            self._intent(key, stage='coindcx leverage refused', error=str(ex))
+            self._say(f"{coin}: CoinDCX did not set the leverage {L:g}x ({ex}); nothing sent", alert=True)
+            return None
+        self._intent(key, stage='coindcx sending')
+        try:
+            r = dcx.dcx_market(coin, q, b_side, leverage=L, margin_type='isolated')
             o = (r or [{}])[0] if isinstance(r, list) else (r or {})
         except C550Refused as ex:
             self._intent(key, stage='coindcx refused', error=str(ex))
@@ -26390,9 +26909,16 @@ class C550OrderPath:
                 self._say(f"{coin}: CoinDCX did not answer and no order or position is there; Delta's leg not sent", alert=True)
                 return None
         got = float(o.get('total_quantity') or 0) - float(o.get('remaining_quantity') or 0)
-        if o.get('position_margin_type') not in (None, 'crossed') or (o.get('position_margin_type') is None and self.live()):
-            self.halt = f"CoinDCX opened {coin} on {o.get('position_margin_type') or 'isolated'} margin, not cross"
+        # C554: the order's position_margin_type and the POSITION's margin_type (the docs' field; NULL is isolated)
+        try:
+            bp = self._dcx_pos(coin) if got > 0 else None
+        except Exception:
+            bp = None
+        if o.get('position_margin_type') == 'crossed' or (bp or {}).get('margin_type') == 'crossed':
+            self.halt = f"CoinDCX opened {coin} on crossed margin, not isolated"
             self._say(self.halt + " -- no new pairs until fixed", alert=True)
+        elif bp and bp.get('leverage') not in (None, '') and abs(float(bp['leverage']) - L) > 1e-9:
+            self._say(f"{coin}: CoinDCX shows the leg at {float(bp['leverage']):g}x, not {L:g}x", alert=True)
         if got <= 0:
             self._intent(key, stage='coindcx not filled')
             self._say(f"{coin}: CoinDCX filled nothing; Delta's leg not sent", alert=True)
@@ -26448,8 +26974,13 @@ class C550OrderPath:
         # C551: CoinDCX's fee is in USDT (Rs conv0 each); the ledger's dollar is Delta's (Rs rates[0])
         fee_b = float(o.get('fee_amount') or 0.0) * conv0 / rates[0]
         leg = dict(side=side, d=dict(sym=coin_sym, k=-side * filled, px=dfill, cv=cv),
-                   b=dict(pair=f'B-{coin}_USDT', qty=side * got, px=bfill, conv=conv0), opened=int(time.time() * 1000),
-                   stop={})
+                   b=dict(pair=f'B-{coin}_USDT', qty=side * got, px=bfill, conv=conv0,
+                          # C554: isolated at L; its position id (CoinDCX's records); top-ups held (rupees); the rupee
+                          # parity it was sized to (Delta's k x cv x price x Rs/$ = CoinDCX's qty x price x Rs/USDT)
+                          L=L, pos_id=(bp or {}).get('id'), topup=0, mt=(bp or {}).get('margin_type') or 'isolated',
+                          par=[filled, cv, dpx, bpx, rates[0], rates[1], ins['step'] or 1.0],
+                          part=bool(got < q - 1e-12 or filled < k)),
+                   opened=int(time.time() * 1000), stop={})
         with self._lock:
             self.legs[coin] = leg
             nd = filled * cv * dfill
@@ -26457,7 +26988,7 @@ class C550OrderPath:
             # b_qty x a price move is in ledger dollars, as in the paper ledger; the real quantity stays in the leg
             self.led['pairs'][coin] = dict(side=side, d_sym=coin_sym, cv=cv, d_qty=float(-side * filled),
                                            b_qty=side * got * conv0 / rates[0], b_real=side * got, b_conv=conv0,
-                                           d_rate=rates[0],
+                                           d_rate=rates[0], L=L,
                                            d_px=dfill, b_px=bfill, notional=round(nd, 2), opened=leg['opened'],
                                            fund_from=leg['opened'], pnl=-(fee_d + fee_b), funding=0.0,
                                            jx=dict(opened=leg['opened'], d_px0=dfill, b_px0=bfill, n_in=nd, fee_d=fee_d,
@@ -26467,7 +26998,7 @@ class C550OrderPath:
             self.led['trades'] += 1
         self._intent(key, stage='open', k=filled)
         self._say(f"{coin}: opened {'short Delta / long CoinDCX' if side > 0 else 'long Delta / short CoinDCX'} -- "
-                  f"CoinDCX {b_side} {got:g} at {bfill:.6g} (INR margin, cross), then Delta {d_side} {filled} contracts at "
+                  f"CoinDCX {b_side} {got:g} at {bfill:.6g} (INR margin, isolated {L:g}x), then Delta {d_side} {filled} contracts at "
                   f"{dfill:.6g} [{cid}]; rupees: CoinDCX Rs {b_inr:,.0f} vs Delta Rs {filled * cv * dfill * rates[0]:,.0f}")
         return leg
 
@@ -26486,8 +27017,9 @@ class C550OrderPath:
         if not p:
             return None
         q = abs(float(p['active_pos']))
+        # C554: a POSITION's margin type is its `margin_type` (NULL = isolated); `position_margin_type` is the orders' field
         return dict(id=None, total_quantity=q, remaining_quantity=0.0, avg_price=float(p.get('avg_price') or 0),
-                    position_margin_type=p.get('position_margin_type'), fee_amount=0.0)
+                    position_margin_type=p.get('margin_type') or 'isolated', fee_amount=0.0)
 
     def _delta_read_back(self, cid):
         try:
@@ -26654,12 +27186,27 @@ class C550OrderPath:
     # ── the watch: a leg gone -> its twin closed at once ─────────────────────
     def watch(self, day=None, now_ms=None):
         day = day or datetime.utcnow().strftime('%Y-%m-%d')
+        xv_ = getattr(self.bot, 'c524x', None)               # C554: each paper pair's minute extremes since its run --
+        mx = getattr(xv_, '_mx', None)                       # the paper's last fallback for the day's high and low
+        if isinstance(mx, dict):
+            for c in list(getattr(xv_, 'pairs', None) or {}):
+                d_, b_ = self._mark_d(c), self._mark_b(c)
+                if d_ > 0 and b_ > 0:
+                    r_ = mx.get(c)
+                    mx[c] = [d_, d_, b_, b_] if not r_ else [max(r_[0], d_), min(r_[1], d_), max(r_[2], b_), min(r_[3], b_)]
+        if not self.live():                                 # C554 (dry): the pretend exchanges' own stops and
+            for v in ('delta', 'coindcx'):                  # liquidations, at the bot's marks, before they are read
+                try:
+                    self.sims[v].tick()
+                except Exception:
+                    pass
         try:
             dpos = {x.get('product_symbol'): int(x.get('size') or 0)
                     for x in self.venue('delta').call('GET', '/v2/positions/margined') or []}
-            bpos = {x.get('pair'): float(x.get('active_pos') or 0) for x in
-                    self.venue('coindcx').call('POST', '/exchange/v1/derivatives/futures/positions',
-                                               dict(page='1', size='100', margin_currency_short_name=['INR'])) or []}
+            bfull = {x.get('pair'): x for x in
+                     self.venue('coindcx').call('POST', '/exchange/v1/derivatives/futures/positions',
+                                                dict(page='1', size='100', margin_currency_short_name=['INR'])) or []}
+            bpos = {k: float(x.get('active_pos') or 0) for k, x in bfull.items()}
             dfills = self.venue('delta').call('GET', '/v2/fills') or []
         except Exception as ex:
             if self._said.get('watch') != int(time.time() // 3600):
@@ -26683,7 +27230,8 @@ class C550OrderPath:
             why = ('liquidated' if kind == 'liquidation' else 'auto-deleveraged' if kind == 'adl' else 'emergency stop')
             if gone == 'CoinDCX':
                 st = self._dcx_order_stage(coin)
-                why = 'liquidated' if st == 'liquidate' else 'emergency stop'
+                why = 'liquidated' if (st == 'liquidate' or self._dcx_own(leg, ('liquidation',)) is not None) else 'emergency stop'
+            self._ev = (self._ev + [dict(coin=coin, why=why, day=day)])[-50:]                 # C554: for the comparison
             self._say(f"{coin}: the {gone} leg is gone ({why}) -- closing the twin at once", alert=True)
             try:
                 if d_has:
@@ -26698,6 +27246,230 @@ class C550OrderPath:
             with self._lock:
                 self.legs.pop(coin, None)
             self.save()
+        self._topups(bfull, day)                            # C554: the isolated legs' margin, every watch
+
+    # ── C554: the isolated CoinDCX legs' margin -- top-ups every watch, returns at the daily run ───────────────────
+    def _dcx_free(self):
+        """CoinDCX's futures wallet: free rupees (balance - locked), or None when it cannot be read"""
+        try:
+            w = self.venue('coindcx').call('GET', '/exchange/v1/derivatives/futures/wallets') or []
+        except Exception:
+            return None
+        x = next((x for x in w if isinstance(x, dict) and str(x.get('currency_short_name') or '').upper() == 'INR'), None)
+        return None if x is None else float(x.get('balance') or 0) - float(x.get('locked_balance') or 0)
+
+    def _leg_health(self, coin, leg, x):
+        """(equity, requirement, margin, price result) of a CoinDCX leg in USDT at the bot's mark: its posted margin
+        (CoinDCX's locked_margin, else the record) + its price result, against quantity x mark / L; None if unknown"""
+        b = leg.get('b') or {}
+        if not x or not b.get('L'):
+            return None
+        q, avg, mk = float(x.get('active_pos') or 0), float(x.get('avg_price') or 0), self._mark_b(coin)
+        if not q or mk <= 0:
+            return None
+        m = float(x['locked_margin']) if x.get('locked_margin') not in (None, '') else abs(q) * avg / float(b['L'])
+        up = q * (mk - avg)
+        return m + up, abs(q) * mk / float(b['L']), m, up
+
+    def _topups(self, bfull, day):
+        """a leg under C550_TOPUP_BELOW (95%) of its requirement is topped up to C550_TOPUP_TO (100%): whole rupees,
+        rounded up, the most endangered first, as far as CoinDCX's free balance goes; each recorded on the leg"""
+        lo, to = float(getattr(self.cfg, 'C550_TOPUP_BELOW', 0.95)), float(getattr(self.cfg, 'C550_TOPUP_TO', 1.0))
+        need = []
+        for coin, leg in self.legs.items():
+            if leg.get('closing') or leg.get('lone') or not leg.get('b'):
+                continue
+            x = bfull.get(f'B-{coin}_USDT')
+            h = self._leg_health(coin, leg, x)
+            if h and h[1] > 0 and h[0] < lo * h[1]:
+                need.append((h[0] / h[1], coin, x, to * h[1] - h[0]))
+        if not need:
+            return
+        need.sort(key=lambda t: (t[0], t[1]))
+        rb = self._rt()[1]
+        free = self._dcx_free()
+        done, short = [], []
+        for ratio, coin, x, usdt in need:
+            want = int(math.ceil(usdt * rb - 1e-9))
+            give = min(want, int(math.floor(free))) if free is not None else 0
+            if give < 1:
+                short.append(f"{coin} {100 * ratio:.0f}% (Rs {want:,})")
+                continue
+            try:
+                self.venue('coindcx').dcx_margin(x.get('id'), give, add=True)
+            except Exception as ex:
+                short.append(f"{coin} {100 * ratio:.0f}% (refused: {ex})")
+                continue
+            free -= give
+            leg = self.legs[coin]
+            leg['b']['topup'] = int(leg['b'].get('topup') or 0) + give
+            done.append(f"{coin} {100 * ratio:.0f}% -> Rs {give:,}" + ('' if give >= want else f' of {want:,}'))
+            if give < want:
+                short.append(f"{coin} (Rs {want - give:,} still short)")
+        if done:
+            self._say("CoinDCX top-ups (a leg under 95% of its margin, back to 100%): " + '; '.join(done))
+        if short:
+            self._say("CoinDCX's free balance cannot top up: " + '; '.join(short) +
+                      (f" (free Rs {free:,.0f})" if free is not None else " (the wallet could not be read)") +
+                      " -- move money to CoinDCX NOW", alert=True)
+        self.save()
+
+    def return_topups(self, day):
+        """at the daily run: top-ups a leg no longer needs go back to the free balance (Round 26's engine: what its
+        margin + any loss holds above 100%), whole rupees, rounded down, never more than its recorded top-ups"""
+        legs = [(c, l) for c, l in self.legs.items() if int((l.get('b') or {}).get('topup') or 0) >= 1]
+        if not legs:
+            return
+        try:
+            bfull = {x.get('pair'): x for x in self.venue('coindcx').call(
+                'POST', '/exchange/v1/derivatives/futures/positions',
+                dict(page='1', size='100', margin_currency_short_name=['INR'])) or []}
+        except Exception:
+            return
+        rb, out = self._rt()[1], []
+        for coin, leg in legs:
+            x = bfull.get(f'B-{coin}_USDT')
+            h = self._leg_health(coin, leg, x)
+            if not h:
+                continue
+            u = int(leg['b']['topup'])
+            r = int(math.floor(min(float(u), (h[2] + min(0.0, h[3]) - h[1]) * rb) + 1e-9))
+            if r < 1:
+                continue
+            try:
+                self.venue('coindcx').dcx_margin(x.get('id'), r, add=False)
+            except Exception as ex:
+                self._say(f"{coin}: CoinDCX did not return Rs {r:,} of top-ups ({ex})")
+                continue
+            leg['b']['topup'] = u - r
+            out.append(f"{coin} Rs {r:,}")
+        if out:
+            self._say("top-ups returned to CoinDCX's free balance: " + '; '.join(out))
+
+    # ── C554: CoinDCX's own realised result (positions/transactions, rupees) ─────────────────────────────────────────
+    def _dcx_own(self, leg, stages, since_ms=0):
+        """(rupees of `amount`, rupees of `fee_amount`) over the leg's position's transactions in `stages` since
+        since_ms -- CoinDCX's own profit or loss and fees -- or None when they cannot be read or none is there. The
+        stage filter is 'all' and the position is matched here (the call takes no position id)"""
+        pid = (leg.get('b') or {}).get('pos_id')
+        if not pid:
+            return None
+        sel = []
+        try:
+            for pg in range(1, 6):
+                tx = self.venue('coindcx').call('POST', '/exchange/v1/derivatives/futures/positions/transactions',
+                                                dict(stage='all', page=str(pg), size='100',
+                                                     margin_currency_short_name=['INR'])) or []
+                sel += [x for x in tx if isinstance(x, dict) and x.get('position_id') == pid and x.get('stage') in stages
+                        and int(float(x.get('created_at') or 0)) >= int(since_ms)]
+                if len(tx) < 100:
+                    break
+        except Exception:
+            return None
+        if not sel:
+            return None
+        k = lambda x: float(x.get('price_in_inr') or 1.0)
+        return (sum(float(x.get('amount') or 0) * k(x) for x in sel), sum(float(x.get('fee_amount') or 0) * k(x) for x in sel))
+
+    # ── C554: the trim, mirrored from the paper ───────────────────────────────────────────────────────────────────
+    def trim_pair(self, coin, k2, day, now_ms=None):
+        """the paper cut this pair to the target: CoinDCX's leg first (a reducing order checked against its position --
+        CoinDCX has no reduce-only flag -- re-matched in rupees to Delta's remaining contracts), then Delta's reduce-only
+        order for the cut contracts. Never adds, never flips. The cut part is journalled as a 'trim' close."""
+        leg = self.legs.get(coin)
+        if not leg or not leg.get('d') or not leg.get('b') or leg.get('closing'):
+            return False
+        k0 = abs(int(leg['d']['k']))
+        k2 = int(k2)
+        key = f"{day}:{coin}:trim"
+        if k2 < 1 or k2 >= k0 or (self.intents.get(key) or {}).get('stage') == 'trimmed':
+            return False
+        rd, rb = self._rt()
+        ins = _c550_instrument(coin)
+        dpx, bpx = self._mark_d(coin), self._mark_b(coin)
+        try:
+            pos = self._dcx_pos(coin)
+        except Exception:
+            pos = None
+        if not ins or dpx <= 0 or bpx <= 0 or not pos:
+            self._say(f"{coin}: not trimmed -- no price, instrument or CoinDCX position", alert=True)
+            return False
+        held = float(pos.get('active_pos') or 0)
+        st = ins['step'] or 1.0
+        q2 = float(f'{math.floor(k2 * leg["d"]["cv"] * dpx * rd / rb / bpx / st + 1e-9) * st:.10g}')
+        cut = float(f'{abs(held) - q2:.10g}')
+        if q2 <= 0 or cut <= 0 or cut >= abs(held):          # a trim never adds, never flips, never empties
+            self._say(f"{coin}: not trimmed -- CoinDCX's leg would be {q2:g} of {abs(held):g}", alert=True)
+            return False
+        self._intent(key, coin=coin, stage='trimming', k0=k0, k2=k2, q2=q2, cut=cut)
+        t0 = int(time.time() * 1000) - 2000
+        try:
+            r = self.venue('coindcx').dcx_market(coin, cut, 'sell' if held > 0 else 'buy', leverage=leg['b'].get('L'),
+                                                 margin_type='isolated')
+            o = (r or [{}])[0] if isinstance(r, list) else (r or {})
+        except (C550Refused, C550Timeout) as ex:
+            self._intent(key, stage='coindcx trim failed', error=str(ex))
+            self._say(f"{coin}: CoinDCX refused the trim ({ex}); Delta's leg not cut, the pair stays matched", alert=True)
+            return False
+        got = float(o.get('total_quantity') or 0) - float(o.get('remaining_quantity') or 0)
+        conv1 = float(o.get('settlement_currency_conversion_price') or 0) or rb
+        cid = _c550_cid(day, coin, 'd', 'trim')
+        kc = k0 - k2
+        try:
+            res = self.venue('delta').delta_market(self._dsym(coin), kc, 'buy' if leg['d']['k'] < 0 else 'sell', True, cid)
+        except C550Timeout:
+            res = self._delta_read_back(cid)
+        except C550Refused as ex:
+            res = None
+            self._say(f"{coin}: Delta refused the trim's cut ({ex}) -- CoinDCX's leg is already cut; retried", alert=True)
+        dk = (int(res.get('size', 0)) - int(res.get('unfilled_size') or 0)) if res else 0
+        dfill = float((res or {}).get('average_fill_price') or dpx)
+        fee_d1 = float((res or {}).get('commission') or 0.0)
+        p = (self.led.get('pairs') or {}).get(coin)
+        with self._lock:
+            b0 = abs(float(leg['b']['qty']))
+            fb = min(1.0, got / b0) if b0 > 0 else 0.0
+            fd = dk / k0
+            leg['d']['k'] = int((1 if leg['d']['k'] > 0 else -1) * (k0 - dk))
+            leg['b']['qty'] = (1 if leg['b']['qty'] > 0 else -1) * (b0 - got)
+            leg['b']['par'] = [k0 - dk, leg['d']['cv'], dpx, bpx, rd, rb, st]
+            if dk < kc:
+                leg['trim_d'] = k2                          # Delta's cut still owed: retried at the next run
+            if p:
+                own = self._dcx_own(leg, ('default',), t0)
+                jx = p.setdefault('jx', {})
+                px_d = p['d_qty'] * fd * p['cv'] * (dfill - p['d_px'])
+                if own is not None:
+                    px_b, fee_b1, src = own[0] / rd, own[1] / rd, 'CoinDCX'
+                else:
+                    px_b = p['b_qty'] * fb * (bpx - p['b_px']) * conv1 / float(p.get('b_conv') or conv1)
+                    fee_b1 = float(o.get('fee_amount') or 0.0) * conv1 / rd
+                    src = "computed (not CoinDCX's own figure)"
+                fe_d, fe_b, n_in = float(jx.get('fee_d') or 0.0), float(jx.get('fee_b') or 0.0), float(jx.get('n_in') or 0.0)
+                rec = dict(t='close', coin=coin, why='trim', venue=jx.get('venue') or 'CoinDCX', side=int(p['side']),
+                           d_sym=p['d_sym'], d_qty=float(p['d_qty']) * fd, b_qty=float(p['b_qty']) * fb, cv=float(p['cv']),
+                           opened=int(jx.get('opened') or p.get('opened') or 0), closed=int(now_ms or time.time() * 1000),
+                           d_px0=float(jx.get('d_px0') or 0.0), b_px0=float(jx.get('b_px0') or 0.0),
+                           d_px1=dfill, b_px1=bpx, n_in=n_in * fd, n_out=dk * p['cv'] * dfill, px_d=px_d, px_b=px_b,
+                           fee_d=fe_d * fd + fee_d1, fee_b=fe_b * fb + fee_b1, fee_d_out=fee_d1, fee_b_out=fee_b1, fm={},
+                           rates=jx.get('rates') or _c544_rates(self.cfg, 'coindcx'), carry=None, b_src=src)
+                rec['pnl'] = rec['px_d'] + rec['px_b'] - rec['fee_d'] - rec['fee_b']
+                self.led['journal'].append(rec)
+                jx.update(fee_d=fe_d * (1 - fd), fee_b=fe_b * (1 - fb), n_in=n_in * (1 - fd))
+                p['pnl'] += fe_d * fd + fe_b * fb               # the cut part's entry fees go with its record
+                p['d_qty'] = float(p['d_qty']) * (1 - fd)
+                p['b_qty'] = float(p['b_qty']) * (1 - fb)
+                p['b_real'] = float(p.get('b_real') or 0.0) * (1 - fb)
+                p['notional'] = round(abs(p['d_qty']) * p['cv'] * p['d_px'], 2)
+                self.led['fees'] += fee_d1 + fee_b1
+                self.led['price_pnl'] += px_d + px_b
+                self.led['trades'] += 1
+        self._intent(key, stage='trimmed' if dk >= kc else 'trim: delta owed', got=got, dk=dk)
+        self._say(f"{coin}: trimmed as the paper -- CoinDCX {'sell' if held > 0 else 'buy'} {got:g} (of {abs(held):g}), "
+                  f"then Delta reduce-only {dk} of {kc} contracts [{cid}]; now {k0 - dk} contracts, CoinDCX "
+                  f"{abs(held) - got:g}", alert=dk < kc)
+        self.save()
+        return dk >= kc
 
     def _dcx_order_stage(self, coin):
         try:
@@ -26727,6 +27499,20 @@ class C550OrderPath:
         """before ANY action after a start: every position on both exchanges is matched to a pair; a lone leg (the
         process stopped between two legs) is closed first"""
         day = day or datetime.utcnow().strftime('%Y-%m-%d')
+        self._boot_day = day
+        snap = getattr(getattr(self.bot, 'c540', None), 'snap', {}) or {}           # C554: the REAL accounts first
+        bits, n_real = [], 0
+        for v in ('delta', 'coindcx'):
+            s_ = snap.get(_C550_C540[v]) or {}
+            if s_.get('ok'):
+                n_real += len(s_.get('positions') or [])
+                w = ', '.join(f"{x['asset']} {float(x['balance']):,.2f}" for x in s_.get('wallets') or []) or 'no balance'
+                bits.append(f"{_C550_NAME[v]} {w}, {len(s_.get('positions') or [])} position(s)")
+            else:
+                bits.append(f"{_C550_NAME[v]} not read ({s_.get('error') or 'no read yet'})")
+        self._say("boot: the real accounts first -- " + '; '.join(bits))
+        if n_real and not self.live():
+            self._say(f"boot: the REAL accounts hold {n_real} position(s) the bot did not place (the lock is off)", alert=True)
         if not self.live() and (self.legs or (self.led or {}).get('pairs')):
             # dry: the in-memory exchanges start empty after a restart, so the rehearsal book starts again (it would
             # otherwise re-open every pair and count its fees twice)
@@ -26831,6 +27617,13 @@ class C550OrderPath:
         cost_d = float(ld['fee1']) if ld.get('fee1') is not None else n_out * 0.0005 * 1.18
         cost_b = (float(lb['fee1']) * conv1 / rd if lb.get('fee1') is not None
                   else abs(p['b_qty']) * bpx1 * 0.0005 * 1.18 * conv1 / conv0)
+        # C554: CoinDCX's own realised result -- its exit, stop or liquidation records for this position (rupees,
+        # Rs 85 to the ledger's dollar); when they cannot be read, the figure above, flagged
+        own = self._dcx_own(leg, ('exit', 'tpsl_exit', 'liquidation')) if lb else None
+        if own is not None:
+            px_b, cost_b, b_src = own[0] / rd, own[1] / rd, 'CoinDCX'
+        else:
+            b_src = "computed (not CoinDCX's own figure)"
         p['pnl'] += px_d + px_b - cost_d - cost_b
         rec = dict(t='close', coin=coin, why=why, venue=jx.get('venue') or 'CoinDCX', side=int(p['side']),
                    d_sym=p['d_sym'], d_qty=float(p['d_qty']), b_qty=float(p['b_qty']), cv=float(p['cv']),
@@ -26840,7 +27633,8 @@ class C550OrderPath:
                    px_d=float(jx.get('px_d') or 0.0) + px_d, px_b=float(jx.get('px_b') or 0.0) + px_b,
                    fee_d=float(jx.get('fee_d') or 0.0) + cost_d, fee_b=float(jx.get('fee_b') or 0.0) + cost_b,
                    fee_d_out=cost_d, fee_b_out=cost_b, fm=dict(jx.get('fm') or {}),
-                   rates=jx.get('rates') or _c544_rates(self.cfg, 'coindcx'), carry=jx.get('carry'), pnl=float(p['pnl']))
+                   rates=jx.get('rates') or _c544_rates(self.cfg, 'coindcx'), carry=jx.get('carry'), pnl=float(p['pnl']),
+                   b_src=b_src)
         self.led['journal'].append(rec)
         self.led['closed'] = (self.led.get('closed') or []) + [dict(coin=coin, why=why, pnl=round(rec['pnl'], 4))]
         self.led['fees'] += cost_d + cost_b
@@ -26855,35 +27649,202 @@ class C550OrderPath:
         if xv is None:
             return
         day = str(xv.last_run or '')
+        self._why = {}
+        sz = self.sizing(xv)                                 # C554: the capital setting (data/c550_capital.json)
+        scale = sz['scale'] if sz else 1.0
         target = {c: p for c, p in (xv.pairs or {}).items()}
+        if sz and sz.get('max_pairs'):                       # the pilot: the held pairs first, then the widest spreads
+            mp = int(sz['max_pairs'])
+            keep = [c for c in sorted(target) if c in self.legs][:mp]
+            rest = sorted((c for c in target if c not in keep), key=lambda c: (-abs(float(target[c].get('s_now') or 0)), c))
+            allowed = set(keep + rest[:max(0, mp - len(keep))])
+            for c in target:
+                if c not in allowed:
+                    self._why[c] = f'over max_pairs {mp} (data/c550_capital.json)'
+            target = {c: p for c, p in target.items() if c in allowed}
         why_out = {x.get('coin'): x.get('why') for x in (xv.closed or [])[-20:]}
         for coin in sorted(self.legs):
             p = target.get(coin)
             if p is None or int(p['side']) != int(self.legs[coin].get('side') or 0):
                 self.close_pair(coin, why_out.get(coin) or 'the plan closed it', day, now_ms)
+        info = getattr(xv, 'info', None) or {}
+        for coin in sorted(set(info.get('trim_coins') or []) | {c for c, l in self.legs.items() if l.get('trim_d')}):
+            if coin in self.legs and coin in target:       # C554: the paper's trims, mirrored
+                self.legs[coin].pop('trim_d', None)
+                self.trim_pair(coin, max(1, int(round(abs(float(target[coin]['d_qty'])) * scale))), day, now_ms)
         for coin, p in sorted(target.items()):
             if coin not in self.legs:
-                self.open_pair(coin, int(p['side']), int(abs(p['d_qty'])), float(p['cv']), day, 'the plan opened it')
+                if sz is None or sz.get('blocked'):
+                    self._why[coin] = (sz or {}).get('blocked') or 'no capital setting (data/c550_capital.json): live needs it'
+                    continue
+                self._said_coin.pop(coin, None)
+                if self.open_pair(coin, int(p['side']), max(1, int(round(abs(float(p['d_qty'])) * scale))), float(p['cv']),
+                                  day, 'the plan opened it') is None and coin not in self._why:
+                    self._why[coin] = self._said_coin.get(coin) or 'not opened'      # its stated cause, as logged
         self._rent(now_ms or int(time.time() * 1000))
-        try:
-            m = xv.margins()
-            accts = {v: (float(m[v]['eq']), float(m[v]['start'])) for v in ('d', 'b')}
-        except Exception:
-            accts = {}
+        accts = self.accounts(xv, scale)
         if self.live():
             real = self._real_accts()
             if not real:
                 self._say("the real balances could not be read: the stops use the plan's own account figures", alert=True)
             accts = real or accts
+        elif accts:                                          # C554 (dry): CoinDCX's pretend wallet = the paper's free
+            self._dry_wallet(xv, accts, scale)               # balance (x the scale), so the top-ups are the paper's
+        self.return_topups(day)
         self.place_stops(day, accts)
         self.plan_day = day
+        cm = self.compare(xv, scale, day)
         self.save()
         real = self._real_line()
         if accts:
             real += (f" | the plan's accounts: Delta ${accts.get('d', (0, 0))[0]:,.2f}, "
-                     f"CoinDCX ${accts.get('b', (0, 0))[0]:,.2f}")
+                     f"CoinDCX ${accts.get('b', (0, 0))[0]:,.2f} (the stops: 25% of the current half "
+                     f"${accts.get('d', (0, 0))[1]:,.2f})")
         self._say(f"day {day}: {len(self.legs)} pair(s) held on both exchanges"
-                  + (f"; would be blocked live: {'; '.join(self.live_blockers())}" if not self.live() else '') + real)
+                  + (f" (x{scale:.3f} of the paper's contracts: ${sz['eq']:,.0f} against the paper's ${sz['paper']:,.0f})"
+                     if sz and abs(scale - 1) > 1e-9 else '')
+                  + f"; dry vs paper: {len(cm['explained'])} explained, {len(cm['unexplained'])} unexplained"
+                  + (f" ({'; '.join(cm['unexplained'][:4])})" if cm['unexplained'] else '')
+                  + f"; clean days in a row {cm['clean']}"
+                  + (f"; would be blocked live: {'; '.join(self.live_blockers())}" if not self.live() else '') + real,
+                  alert=bool(cm['unexplained']))
+
+    def account_check(self):
+        """C555 (A5): every 5 minutes, each account -- dry: the paper's at the bot's live marks (its margins()), x the
+        scale; live: the real ones -- against the CURRENT half (I5T-k1.5's measure): under C529_XV_RESERVE_AT (50%),
+        'move money NOW' (an alert, so it reaches the phone); under C529_XV_WARN_AT (65%), a line; each once a day"""
+        xv = getattr(self.bot, 'c524x', None)
+        if xv is None or not hasattr(xv, 'margins'):
+            return None
+        if self.live():
+            accts = self._real_accts()
+        else:
+            sz = self.sizing(xv)
+            accts = self.accounts(xv, sz['scale'] if sz and not sz.get('blocked') else 1.0)
+        if not accts:
+            return None
+        day = datetime.utcnow().strftime('%Y-%m-%d')
+        lo_m = float(getattr(self.cfg, 'C529_XV_RESERVE_AT', 0.50))
+        lo_w = float(getattr(self.cfg, 'C529_XV_WARN_AT', 0.65))
+        out = {}
+        for v, o, name, other in (('d', 'b', 'Delta India', 'CoinDCX'), ('b', 'd', 'CoinDCX', 'Delta India')):
+            acct, half = accts[v]
+            f = acct / half if half > 0 else 1.0
+            lvl = 'move' if f < lo_m else ('warn' if f < lo_w else '')
+            out[v] = dict(acct=round(acct, 2), half=round(half, 2), frac=round(f, 3), level=lvl)
+            if lvl and self._said.get('acct' + v + lvl) != day:
+                self._said['acct' + v + lvl] = day
+                give = max(0.0, (accts[o][0] - acct) / 2.0)
+                if lvl == 'move':
+                    self._say(f"the {name} account is at ${acct:,.2f}, {100 * f:.0f}% of the current half ${half:,.2f} -- "
+                              f"move ${give:,.2f} from {other} to {name} NOW", alert=True)
+                else:
+                    self._say(f"the {name} account is at ${acct:,.2f}, {100 * f:.0f}% of the current half ${half:,.2f} "
+                              f"(at 50% this becomes 'move money NOW')")
+        self.acct = out
+        return out
+
+    # ── C554: the capital, the accounts, the comparison ──────────────────────────────────────────────────────────
+    def sizing(self, xv):
+        """the order path's equity against the paper's: data/c550_capital.json {"usd": .., "max_pairs": ..} (never a
+        Python line). Dry: the setting, or the paper's own equity without the file (then exactly the paper's
+        contracts). Live: the smaller of the setting and the real accounts' total; None without the file (blocked)."""
+        cap = _c554_capital(self.cfg)
+        try:
+            m = xv.margins()
+            peq = float(m['d']['eq']) + float(m['b']['eq'])
+        except Exception:
+            peq = float(getattr(xv, 'eq', 0.0) or 0.0)
+        blocked = None
+        if self.live():
+            if cap is None:
+                return None
+            real = self._real_accts()
+            eq = min(cap[0], sum(v[0] for v in real.values())) if real else 0.0
+            if not real or eq <= 0:
+                blocked = 'the real balances could not be read or hold nothing'
+        else:
+            eq = cap[0] if cap else peq
+        if peq <= 0:
+            blocked = blocked or "the paper's equity is not known"
+        return dict(eq=eq, paper=peq, scale=(eq / peq) if peq > 0 else 0.0, max_pairs=cap[1] if cap else None,
+                    setting=cap[0] if cap else None, blocked=blocked)
+
+    def accounts(self, xv, scale=1.0):
+        """each exchange's account (the paper's x the scale) and the CURRENT half, (Delta + CoinDCX) / 2 -- I5T-k1.5's
+        stops are where an account would be at 25% of that (B2 used the starting half)"""
+        try:
+            m = xv.margins()
+            d, b = float(m['d']['eq']) * scale, float(m['b']['eq']) * scale
+        except Exception:
+            return {}
+        half = (d + b) / 2.0
+        return {'d': (d, half), 'b': (b, half)}
+
+    def _dry_wallet(self, xv, accts, scale):
+        sim = self.sims['coindcx']
+        rd = self._rt()[0]
+        try:
+            free = float(xv._c554_free()) * scale if hasattr(xv, '_c554_free') and xv._c554_on() else None
+        except Exception:
+            free = None
+        if free is None:
+            free = accts['b'][0] - sum(float(p.get('margin') or 0.0) * sim.inr / rd for p in sim.pos.values())
+        sim.balance = free * rd + sim.locked_inr()
+
+    def compare(self, xv, scale, day):
+        """after each daily run: the dry book against the paper ledger -- the same pairs and sides; Delta's contracts the
+        paper's x the scale (exactly at 1; within one contract or 5% otherwise); CoinDCX's leg within one step of rupee
+        parity; a resting stop on every short leg; each CoinDCX leg isolated at its L. A difference with a stated cause
+        (a CoinDCX gate, the pilot's pair limit, a stop or liquidation seen by one side only within the day, a restart's
+        fresh start) is explained; any other is unexplained. Gate G3 needs four weeks with none unexplained."""
+        exp, une = [], []
+        paper = dict(getattr(xv, 'pairs', None) or {})
+        info = getattr(xv, 'info', None) or {}
+        exact = abs(scale - 1.0) < 1e-9
+        for c in sorted(set(paper) | set(self.legs)):
+            p, leg = paper.get(c), self.legs.get(c)
+            if leg is None:
+                (exp if c in self._why else une).append(f"{c}: in the paper only" + (f" ({self._why[c]})" if c in self._why else ''))
+                continue
+            if p is None:
+                une.append(f"{c}: on the exchanges only")
+                continue
+            if int(p['side']) != int(leg.get('side') or 0):
+                une.append(f"{c}: the sides differ")
+                continue
+            kw = max(1, int(round(abs(float(p['d_qty'])) * scale)))
+            k = abs(int((leg.get('d') or {}).get('k') or 0))
+            if (k != kw) if exact else (abs(k - kw) > max(1, 0.05 * kw)):
+                une.append(f"{c}: Delta {k} contracts, the paper's {kw}")
+            b = leg.get('b') or {}
+            par = b.get('par')
+            if par:
+                kk, cv, dpx, bpx, rd, rb, st = (float(x) for x in par)
+                if abs(abs(float(b.get('qty') or 0)) - kk * cv * dpx * rd / rb / bpx) > st + 1e-9:
+                    (exp if b.get('part') else une).append(
+                        f"{c}: CoinDCX {abs(float(b.get('qty') or 0)):g} is not within one step of rupee parity"
+                        + (' (a part fill: Delta re-sized to whole contracts)' if b.get('part') else ''))
+            if not (leg.get('stop') or {}).get('id'):
+                une.append(f"{c}: no resting stop on its short leg")
+            if not b.get('L') or b.get('mt') == 'crossed':
+                une.append(f"{c}: CoinDCX's leg is not isolated at its leverage")
+        for e in self._ev:                                   # since the last comparison
+            exp.append(f"{e['coin']}: {e['why']} on the exchanges within the day (the paper uses the day's candles)")
+        for c in info.get('stop_coins') or []:
+            exp.append(f"{c}: closed by the paper's day check (stop or liquidation) at its run")
+        if self._boot_day:
+            exp.append("a restart: the dry book started again (fresh entry prices)")
+        self._ev, self._boot_day = [], ''
+        last = str(self.cmp.get('day') or '')
+        clean = int(self.cmp.get('clean') or 0)
+        if last != day:
+            clean = 0 if une else clean + 1
+        elif une:
+            clean = 0
+        self.cmp = dict(day=day, explained=exp, unexplained=une, clean=clean,
+                        bad_days=(list(self.cmp.get('bad_days') or []) + ([day] if une and day not in (self.cmp.get('bad_days') or []) else []))[-60:])
+        return self.cmp
 
     def _real_accts(self):
         """each REAL account's equity in ledger dollars (C540's reads) and its half of the start; {} if unreadable.
@@ -26895,13 +27856,13 @@ class C550OrderPath:
         if not (d.get('ok') and b.get('ok')):
             return {}
         rd, rb = self._rt()
-        half = float(self.led.get('start_equity') or 0) / 2.0
         de = float(d.get('equity') or 0)
         da = {str(x.get('asset') or '').upper() for x in d.get('wallets') or []}
         if 'INR' in da and not (da & {'USD', 'USDT'}):
             de /= rd
         be = sum(float(x.get('balance') or 0) * rb / rd for x in b.get('wallets') or [] if x.get('asset') == 'USDT') + \
             sum(float(x.get('balance') or 0) / rd for x in b.get('wallets') or [] if x.get('asset') == 'INR')
+        half = (de + be) / 2.0                               # C554: the CURRENT half (B2: half of the start)
         return {'d': (de, half), 'b': (be, half)} if half > 0 and (de > 0 or be > 0) else {}
 
     def _rent(self, now_ms):
@@ -26948,9 +27909,12 @@ class C550OrderPath:
         out = []
         if not bool(getattr(self.cfg, 'C550_LIVE_OK', False)):
             out.append('the lock C550_LIVE_OK is off')
-        miss = {'delta', 'coindcx'} - set(getattr(self.cfg, 'C550_CROSS_CONFIRMED', ()) or ())
+        miss = {'delta', 'coindcx'} - set(getattr(self.cfg, 'C550_MARGIN_CONFIRMED', ()) or ())
         if miss:
-            out.append('cross margin not confirmed on ' + ' and '.join(_C550_NAME[v] for v in sorted(miss)))
+            out.append('the margin set-up (Delta cross, CoinDCX isolated) not confirmed on '
+                       + ' and '.join(_C550_NAME[v] for v in sorted(miss)))
+        if _c554_capital(self.cfg) is None:
+            out.append('no capital setting (data/c550_capital.json)')
         return out
 
     def reconcile(self):
@@ -26999,6 +27963,9 @@ class C550OrderPath:
             if now - self._watch_at >= float(getattr(self.cfg, 'C550_WATCH_S', 60)):
                 self._watch_at = now
                 self.watch(day)
+            if now - self._acct_at >= float(getattr(self.cfg, 'C555_ACCT_S', 300)):
+                self._acct_at = now
+                self.account_check()                        # C555 (A5): every 5 minutes
             if xv.last_run and xv.last_run != self.plan_day:
                 self.plan()
             if now - self._rec_at >= 3600:
@@ -27008,6 +27975,217 @@ class C550OrderPath:
             if self._said.get('fail') != int(now // 3600):
                 self._said['fail'] = int(now // 3600)
                 logger.warning(f"⚠️ C550 order path (dry) failed: {type(ex).__name__}: {ex}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# C555 (B3, 15 Dec 2026): PHONE ALERTS AND THE OUTSIDE DEAD-MAN'S SWITCH.
+# Pre-registered: reports/2026-12-15_b3_preregistration.md items 14-15, tests A1-A5 (omega_c555_test.py).
+#   ALERTS: the log's alert lines go to the operator's phone through a Telegram bot -- "move money NOW" (the paper's
+#   C529 and the order path's account check), every "C550 ALERT" (a one-leg stop or liquidation, a failed twin close,
+#   an unexplained difference from the paper, the kill switch) and each trim (the paper's and the order path's). The
+#   bot's token and the chat id live ONLY in data/alerts.json (chmod 600; a file others can read is refused): never in
+#   this file, never in a log line. The same alert (its numbers masked) goes at most once in 10 minutes; a send that
+#   fails is logged once an hour, without the token, and never stops the bot. One test message per new set-up.
+#   THE DEAD-MAN'S SWITCH: every 5 minutes the main loop pings an outside service (healthchecks.io), whose address
+#   lives ONLY in data/heartbeat.json (chmod 600); when the pings stop for 15 minutes -- the bot stopped, the server
+#   down, the loop stuck -- the SERVICE alerts the phone. The ping is from the main loop, not a thread of its own, so
+#   a stuck loop is noticed. A failed ping is logged once an hour, without its address, and never stops the bot.
+# ══════════════════════════════════════════════════════════════════════════════
+_C555_HTTP = requests.post                 # the alert's send (tests replace it)
+_C555_PING = requests.get                  # the heartbeat's ping (tests replace it)
+_C555_TG = 'https://api.telegram.org/bot{token}/sendMessage'
+_C555_PATTERNS = (                         # what goes to the phone: (a pattern in the log line, its label)
+    (re.compile(r'THE KILL SWITCH'), 'kill switch'),
+    (re.compile(r'move .{0,160}\bNOW\b'), 'move money'),
+    (re.compile(r'C550 ALERT'), 'order path'),
+    (re.compile(r'trimmed \(1\.5x the target\): [^|]+'), 'trim (paper)'),
+    (re.compile(r'trimmed as the paper'), 'trim'),
+)
+
+
+def _c555_private(path):
+    """a data/ file's JSON when only its owner can read it (chmod 600): (dict, '') or (None, why)"""
+    if not os.path.exists(path):
+        return None, 'is not there'
+    try:
+        if os.stat(path).st_mode & 0o077:
+            return None, 'is readable by other users -- refused; run: chmod 600 ' + path
+        d = json.load(open(path))
+        return (d, '') if isinstance(d, dict) else (None, 'is not a JSON object')
+    except Exception as ex:
+        return None, f'could not be read ({type(ex).__name__})'
+
+
+class _C555Handler(logging.Handler):
+    """hands each log line to C555 as it is written (it never raises and never logs)"""
+
+    def __init__(self, sink):
+        super().__init__(level=logging.INFO)
+        self.sink = sink
+
+    def emit(self, record):
+        try:
+            self.sink(record.getMessage())
+        except Exception:
+            pass
+
+
+class C555Alerts:
+    """the alert lines to the operator's phone (Telegram), and the dead-man's switch's heartbeat"""
+
+    def __init__(self, bot):
+        self.bot, self.cfg = bot, bot.cfg
+        self.q = deque(maxlen=200)
+        self._lock = threading.Lock()
+        self._sent, self._said = {}, {}
+        self._ping_at, self._pinged = 0.0, False
+        self.n_sent = self.n_failed = 0
+        self._handler = _C555Handler(self._pick)
+        logging.getLogger('OmegaV60').addHandler(self._handler)
+
+    def active(self):
+        return bool(getattr(self.cfg, 'C555_ALERTS', True))
+
+    def _pick(self, msg):
+        if 'C555' in msg[:24]:
+            return                                           # its own lines never become alerts
+        for rx, label in _C555_PATTERNS:
+            m = rx.search(msg)
+            if m:
+                text = ('Paper: ' + m.group(0).strip()) if label == 'trim (paper)' else msg.strip()
+                with self._lock:
+                    self.q.append((time.time(), label, text))
+                return
+
+    @staticmethod
+    def _mask(text):
+        return re.sub(r'[0-9][0-9.,:]*', '#', text)[:240]
+
+    def _path(self, k, d):
+        return os.path.join(BASE_PATH, str(getattr(self.cfg, k, d)))
+
+    def _conf(self):
+        d, why = _c555_private(self._path('C555_ALERTS_FILE', 'alerts.json'))
+        if d is None:
+            return None, why
+        t = d.get('telegram') or {}
+        tok, chat = str(t.get('token') or '').strip(), str(t.get('chat_id') or '').strip()
+        return ((tok, chat), '') if tok and chat else (None, 'has no "telegram" token and chat_id')
+
+    def _state(self):
+        try:
+            return dict(json.load(open(os.path.join(BASE_PATH, 'c555_state.json'))))
+        except Exception:
+            return {}
+
+    def _save_state(self, st):
+        try:
+            p = os.path.join(BASE_PATH, 'c555_state.json')
+            json.dump(st, open(p + '.tmp', 'w'))
+            os.replace(p + '.tmp', p)
+        except Exception:
+            pass
+
+    def send(self, text, conf):
+        """one message to the phone; True when Telegram took it. A failure is said once an hour, never the token"""
+        tok, chat = conf
+        try:
+            r = _C555_HTTP(_C555_TG.format(token=tok), data={'chat_id': chat, 'text': text[:3500],
+                                                             'disable_web_page_preview': 'true'}, timeout=10)
+            good, why = r.status_code == 200, f'HTTP {r.status_code}'
+        except Exception as ex:
+            good, why = False, f'not reached ({type(ex).__name__})'
+        if good:
+            self.n_sent += 1
+            return True
+        self.n_failed += 1
+        hour = int(time.time() // 3600)
+        if self._said.get('send') != hour:
+            self._said['send'] = hour
+            logger.warning(f"⚠️ C555 a phone alert could not be sent ({why}); the alert stays in the log")
+        return False
+
+    def tick(self, now=None):
+        if not self.active():
+            return
+        now = now or time.time()
+        for part in (self._alerts, self._heartbeat):
+            try:
+                part(now)
+            except Exception as ex:
+                hour = int(now // 3600)
+                if self._said.get('fail' + part.__name__) != hour:
+                    self._said['fail' + part.__name__] = hour
+                    logger.warning(f"⚠️ C555 {part.__name__.strip('_')} failed ({type(ex).__name__})")
+
+    def _alerts(self, now):
+        conf, why = self._conf()
+        if conf is None:
+            with self._lock:
+                self.q.clear()
+            day = int(now // 86400)
+            if self._said.get('off') != day:
+                self._said['off'] = day
+                logger.info(f"   \U0001f4f5 C555 phone alerts are off: data/alerts.json {why}. The alert lines stay in the "
+                            "log. To turn them on: make a Telegram bot (@BotFather), send it one message, and put "
+                            '{"telegram": {"token": "<its token>", "chat_id": "<your id>"}} in data/alerts.json, chmod 600')
+            return
+        sig = hashlib.sha256(('c555|' + conf[0] + '|' + conf[1]).encode()).hexdigest()[:16]
+        st = self._state()
+        if st.get('setup') != sig:
+            if self.send("OMEGA: phone alerts are on. This is the one test message: from now on the alert lines "
+                         "(move money NOW, an order-path alert, a trim, the kill switch) come here.", conf):
+                st['setup'] = sig
+                self._save_state(st)
+                logger.info("   \U0001f4f1 C555 phone alerts are on: the test message was sent")
+        with self._lock:
+            items = list(self.q)
+            self.q.clear()
+        ded = float(getattr(self.cfg, 'C555_DEDUP_S', 600))
+        for t, label, text in items:
+            k = self._mask(text)
+            if now - self._sent.get(k, -1e18) < ded:
+                continue
+            self._sent[k] = now
+            self.send(f"OMEGA {label}: {text}", conf)
+        if len(self._sent) > 500:
+            self._sent = {k: v for k, v in self._sent.items() if now - v < ded}
+
+    def _heartbeat(self, now):
+        if now - self._ping_at < float(getattr(self.cfg, 'C555_HEARTBEAT_S', 300)):
+            return
+        self._ping_at = now
+        d, why = _c555_private(self._path('C555_HEARTBEAT_FILE', 'heartbeat.json'))
+        url = str((d or {}).get('url') or '').strip()
+        if not url.startswith('https://'):
+            day = int(now // 86400)
+            if self._said.get('hb_off') != day:
+                self._said['hb_off'] = day
+                logger.info(f"   \U0001f493 C555 the dead-man's switch is off: data/heartbeat.json "
+                            f"{why or 'has no https url'}. To turn it on: make a check on healthchecks.io (period 5 "
+                            'minutes, grace 10), and put {"url": "<its ping address>"} in data/heartbeat.json, chmod 600')
+            return
+        try:
+            r = _C555_PING(url, timeout=10)
+            good, why = r.status_code == 200, f'HTTP {r.status_code}'
+        except Exception as ex:
+            good, why = False, f'not reached ({type(ex).__name__})'
+        if good and not self._pinged:
+            self._pinged = True
+            logger.info("   \U0001f493 C555 the dead-man's switch is on: the outside service is pinged every 5 minutes "
+                        "(it alerts the phone if the pings stop for 15)")
+        if not good:
+            hour = int(now // 3600)
+            if self._said.get('ping') != hour:
+                self._said['ping'] = hour
+                logger.warning(f"⚠️ C555 the heartbeat ping failed ({why}); if it keeps failing for 15 minutes the "
+                               f"outside service alerts the phone")
+
+    def status(self):
+        conf, why = self._conf()
+        hb, hw = _c555_private(self._path('C555_HEARTBEAT_FILE', 'heartbeat.json'))
+        return dict(alerts='on' if conf else 'off', alerts_why=why, sent=self.n_sent, failed=self.n_failed,
+                    heartbeat='on' if (hb or {}).get('url') else 'off', heartbeat_why=hw)
 
 
 # C548: the six paper experiments switched off (reports/2026-10-23_recheck.md section 6). None has a route to the
@@ -27055,6 +28233,7 @@ class TradingBot:
         self.c538 = [C538TestRule(self, k) for k in ('f8', 'w3', 'dx', 'b15')]   # C538: two test rules beside it (paper); C541: CoinDCX; C542: 15 x 12%
         self.c540 = C540ReadOnly(self)           # C540 (B1): the real accounts, read-only, when keys exist
         self.c550 = C550OrderPath(self)          # C550 (B2): the plan's orders on both exchanges -- DRY (sends none)
+        self.c555 = C555Alerts(self)             # C555 (B3): the alert lines to the phone; the dead-man's switch
         self.c530p = C530Pendle(self)           # C530: Pendle fixed yield, at most $100 (paper)
         self.c527p = C527Pending(self)          # C527: funding settled since carry's and cross-venue's daily run
         self.news = NewsAnalyzer(cfg)
@@ -28090,6 +29269,10 @@ class TradingBot:
                         self.c550.tick()
                     except Exception as _e550:
                         logger.warning(f"⚠️ C550 order path tick failed: {type(_e550).__name__}")
+                    try:                                  # C555 (B3): the phone alerts; the dead-man's switch's ping
+                        self.c555.tick()
+                    except Exception as _e555:
+                        logger.warning(f"⚠️ C555 alerts tick failed: {type(_e555).__name__}")
                     # 1. Check new day
                     # C200: a session runs its 4 phases to completion and is NEVER reset
                     # at calendar midnight. The old midnight reset re-anchored the equity
