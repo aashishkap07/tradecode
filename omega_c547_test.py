@@ -130,8 +130,10 @@ x2.due = lambda: True
 x2.save = lambda: None
 x2.tick()
 msg = ' '.join(m for _, m in LOG)
-ok("the daily log line names the jump that would empty each account",
-   'a one-day jump that would empty an account: Delta +' in msg and 'CoinDCX +' in msg, msg[-220:])
+# C557 (adapted on purpose): with I5T-k1.5's stops set at the run (C554), the log names the move that trips each
+# account's emergency stop instead; C547's sentence is kept for a ledger without the stops (omega_c557_test.py).
+ok("the daily log line names, for each account, the one-day jump on its biggest falls bet (C557: the emergency stop's)",
+   'one-coin jump, the emergency stops (an account at 25% of its half): Delta +' in msg and 'CoinDCX +' in msg, msg[-220:])
 R = json.load(open(os.path.join(REPO, 'research', 'r23_round23.json')))
 ok("Round 23 on file: both engine checks OK, nothing adopted, every variant failed a named bar",
    R.get('engine_check') is True and R.get('minute_check') is True and R.get('adopted') is None

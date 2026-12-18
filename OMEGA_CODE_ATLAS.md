@@ -215,6 +215,37 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **ROUND 28 + C557 (18 Dec 2026 evening; report `reports/2026-12-18_round28_refill_and_gst.md`; pre-registered
+  first: `research/r28_preregistration.md`, 281c3fbd).** The operator: "re analyse everything down to the bit logically
+  and rationally to maximise profits" (5 screenshots; "Telegram is fine").
+  - **Install verified (server log 21:17 IST push):** `OMEGA C556` 20:56:49; C550 dry boot read the real accounts first
+    (no balance, 0 positions), rebuilt the 10 pairs on CoinDCX isolated 5x (rupees within Rs 1, NMR Rs 51), every
+    falls bet's stop set; "dry vs paper: 1 explained, 0 unexplained"; C555: alerts.json and heartbeat.json not there.
+  - **The shrink:** 18 Dec ledger $795.86 of $1,083.10 deployed (73%); KAITO 0.32x, JCT 0.41x, AIN 0.52x of target.
+  - **Engine finding (`research/r28_round28.py`):** `legs6` (Rounds 22-27's PROFIT side) books each pair as a fixed share
+    of the starting $1,000 forever (no shrink); `sides6` (the accounts) holds a fixed number of coins, like the paper and
+    the bot. Round 28 measures profit in `sides7` = `sides6` + exact text edits (asserted once each; switches `refill`,
+    `gst`, `gst_gap`, logs) with 18% GST on funding paid. Code check: switches off == sides6 on 11 measures + books;
+    data check == Round 26's I5T-k1.5 to 1e-12. **Base I5T-k1.5 in the real accounts: +1.97%/mo before tax (x5), +1.36%
+    after, +2.08% after at x1 -- not +3.62% / +2.49% / +3.15%.** Split (x5, before tax): legs6 +4.26% no GST / +3.62%
+    GST; real +2.51% / +1.97% -> the shrink ~1.75 pts, GST ~0.54 pts (~$65/yr per $1,000). Paper check: research x1 Oct
+    2026 +3.06% vs the paper's +3.22%.
+  - **Results (x5):** G (7-day gap counted after GST: each leg's funding as received or as paid x 1.18, for the plain
+    gap's direction, floored at 0; replaces the signal for entry/exit/rank/K6) **PASSES**: +$51/yr after tax calibrated,
+    diff HAC t 3.88, 5/5 half-years, x1 +2.38% vs +2.08%, Oct-Nov +3.11% vs -0.09%, liquidations 2.3 vs 3.3/yr, worst
+    month -1.15% vs -2.30%, replay low 46.7%. Without GST G still +2.94% vs +2.51% (better pairs, not only cheaper).
+    **Refills F1.5 / F2 / F1.5+G / F2+G FAIL the replays** (low 9.2% / 10.1% / 13.7% / 7.5% of the half, bar 25%):
+    13 Apr 2026 BLESS +302% intraday; F1.5 held 25,000 BLESS ($214, refilled as it fell) vs the base's 2,500 ($21).
+    The shrink is a brake on crashed coins.
+  - **Not adopted yet:** the operator decides G (recommended: C558, the paper and C550's dry path on G, today's rule as a
+    copy). Double-checks `research/r28_diag1-4.py` -> `research/r28_diagnostics.txt` (G by hand on 5 coin-days; BLESS).
+  - **C557 (`_OMEGA_VERSION = 'C557'`):** `C524CrossVenue.jump_risk()` adds `stop` (the run's `stop_a` on each account's
+    biggest falls bet) and, for CoinDCX isolated, `iso` + `liq` = (leg equity + whole free - mmr*n) / (n*(1+mmr));
+    `empty`/`after100` unchanged. `_jump_text`: "one-coin jump, the emergency stops (an account at 25% of its half):
+    Delta +x% (coin), CoinDCX +y% (coin; CoinDCX closes it itself at +z%)", C547's sentence when no stops. Page: the
+    stops, "a quarter of its half", "each bet has its own margin ... no other bet is touched"; the old sentence kept as
+    the `else` fallback. `omega_c557_test.py` 18 checks (brute-force liq +411.95% vs +411.90%; node --check of the page;
+    the sentence run in node); `omega_c547_test.py` adapted on purpose in 1 place (the log sentence). Battery (history-complete copy): 74/74 pass.
 - **B3 DONE: C554 + C555 + C556 (15-18 Dec 2026; report `reports/2026-12-15_b3_dry_run.md`; pre-registered first:
   `reports/2026-12-15_b3_preregistration.md`, 4988a41c). C554 + C555 pushed 17 Dec (86ba91e; the session had stopped
   at its usage limit 15 Dec 05:05 UTC, the operator asked to pick it up); C556 18 Dec.** Routine

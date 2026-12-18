@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C556'
+_OMEGA_VERSION = 'C557'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -24025,7 +24025,11 @@ class C524CrossVenue(_C501Store):
         biggest short leg would have emptied its account on 60% of account-days (median jump needed +504%); AKE's +346%
         (2 Sep 2026, on the short leg's exchange) took the CoinDCX account to 43.6% of its half, minute by minute, and
         nothing was wiped. Cross
-        margin, the C546 cap, and closing the twin at once (the real-money order path, B2) are the safeguards."""
+        margin, the C546 cap, and closing the twin at once (the real-money order path, B2) are the safeguards.
+        C557 (I5T-k1.5, C554): each account's biggest falls bet also carries `stop`, the move at which its emergency stop
+        closes it (its account then at 25% of its CURRENT half, as the run sets it); and a CoinDCX bet on isolated margin
+        carries `liq`, the move at which CoinDCX would close it once its own margin and the WHOLE free balance (the top-ups)
+        are used -- one bet's jump cannot take the other bets' margins. `empty` and `after100` keep C547's meaning."""
         if not self.start_equity:
             return {}
         half = self.start_equity / 2.0
@@ -24041,6 +24045,13 @@ class C524CrossVenue(_C501Store):
             out[v] = dict(bal=round(bal, 2), coin=c, leg=round(n, 2), n_short=len(legs),
                           empty=round(bal / n, 3) if n > 0 else None,
                           after100=round((bal - n) / half, 3) if half > 0 else None)
+            p = self.pairs[c]                                        # C557: I5T-k1.5's protections on that bet
+            if p.get('stop_a') is not None:
+                out[v]['stop'] = round(float(p['stop_a']), 3)
+            if v == 'b' and self._c554_on() and p.get('m') is not None and n > 0:
+                mmr = float(p.get('mmr') or 0.015)
+                out[v].update(iso=True, liq=round((self._c554_eqb(p) + max(0.0, self._c554_free()) - mmr * n)
+                                                  / (n * (1 + mmr)), 3))
         return out
 
     def on_pi42(self):
@@ -24760,7 +24771,14 @@ class C524CrossVenue(_C501Store):
             logger.warning(f"⚠️ C524 cross-venue run failed ({type(ex).__name__}: {ex}) -- retrying in 5 min")
 
     def _jump_text(self, j):
-        """C547: the daily log's one-coin-jump clause"""
+        """C547: the daily log's one-coin-jump clause. C557: with I5T-k1.5's stops set, the move that trips each account's
+        emergency stop on its biggest falls bet (and, on CoinDCX's isolated margin, where CoinDCX would close it itself)"""
+        st = [f"{nm} +{100 * max(0.0, x['stop']):.0f}% ({x['coin']}"
+              + (f"; {nm} closes it itself at +{100 * max(0.0, x['liq']):.0f}%" if x.get('liq') is not None else '') + ')'
+              for k, nm in (('d', 'Delta'), ('b', self.v2())) for x in [(j or {}).get(k) or {}]
+              if x.get('coin') and x.get('stop') is not None]
+        if st:
+            return ' | one-coin jump, the emergency stops (an account at 25% of its half): ' + ', '.join(st)
         bits = [f"{nm} +{100 * x['empty']:.0f}% ({x['coin']})" for k, nm in (('d', 'Delta'), ('b', self.v2()))
                 for x in [(j or {}).get(k) or {}] if x.get('coin') and x.get('empty')]
         return (' | a one-day jump that would empty an account: ' + ', '.join(bits)) if bits else ''
@@ -48704,7 +48722,14 @@ function renderSimple(d){
     var jr=xv.jump||{},jb=[];   /* C547: Round 23 -- what one coin jumping several times over in a day would do */
     [['d','Delta'],['b',v2]].forEach(function(a){var x=jr[a[0]];if(x&&x.coin&&x.empty)jb.push('the '+a[1]+' account by a +'+Math.round(100*x.empty)+'% jump in '+x.coin+
       (x.after100!==null&&x.after100!==undefined?' (a +100% jump would leave '+Math.round(100*x.after100)+'%)':''))});
-    if(jb.length)h+='<div class="s muted">one-coin jump: in a day, it would take '+jb.join('; ')+'. No guard passed its test (Round 23); with real money, each exchange keeps all its bets on one shared balance and the other bet is closed at once.</div>';
+    var js=[],ji='';   /* C557: I5T-k1.5 -- the emergency stops, and CoinDCX's own margin for each bet */
+    [['d','Delta'],['b',v2]].forEach(function(a){var x=jr[a[0]];if(x&&x.coin&&x.stop!==undefined&&x.stop!==null){
+      js.push(a[1]+'\u2019s biggest falls bet, '+x.coin+', '+(x.stop>0?'at +'+Math.round(100*x.stop)+'%':'at once (its account is already under a quarter of its half)'));
+      if(x.iso&&x.liq!==undefined&&x.liq!==null)ji=' On '+a[1]+' each bet has its own margin: '+x.coin+'\u2019s margin and the free balance carry it to +'+Math.round(100*Math.max(0,x.liq))+'%'+
+        (x.liq<x.stop?', before its stop, so '+a[1]+' would close it first and it would lose only its margin and top-ups':'')+'; no other bet is touched.'}});
+    if(js.length)h+='<div class="s muted">one-coin jump (one coin jumping several times over in a day): the emergency stops would close '+js.join(', and ')+
+      '. That account is then at a quarter of its half, and the other bet of the pair, which gained about as much, is closed at once.'+ji+'</div>';
+    else if(jb.length)h+='<div class="s muted">one-coin jump: in a day, it would take '+jb.join('; ')+'. No guard passed its test (Round 23); with real money, each exchange keeps all its bets on one shared balance and the other bet is closed at once.</div>';
     var pend=xv.pending?Number(xv.pending.total)||0:0;
     h+='<div class="s">rent collected <b class="'+cls(xv.funding)+'">'+sgn(xv.funding)+'</b>'+(pend?', plus <span class="'+cls(pend)+'">'+sgn(pend)+
       '</span> waiting to be added at the next daily run':'')+'</div>'+

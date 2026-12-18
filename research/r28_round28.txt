@@ -1,0 +1,60 @@
+ROUND 28 (pre-registered: research/r28_preregistration.md): REFILL SHRUNK PAIRS, A GAP COUNTED AFTER GST, PROFIT IN THE REAL ACCOUNTS
+
+Round 26's data, list (60 coins), CoinDCX rules and 70 replay days
+
+check 1: Round 26's measure on these caches == Round 26's I5T-k1.5: OK (after tax 2.4929% / 2.4929% a month)
+check 2: sides7 (switches off) == sides6 (end, low, liquidations, stops, trims, transfers, daily lows, skips, top-ups, books, day results): OK; the equity log ties to the end: OK
+
+  base (I5T-k1.5) done [11s]
+  F1.5 done [13s]
+  F2 done [15s]
+  G done [17s]
+  F1.5+G done [19s]
+  F2+G done [22s]
+
+THE ENGINE FINDING (reported, not a bar), the base I5T-k1.5, costs x5:
+  Round 26/27's measure (each pair held at a fixed share of $1,000): after tax +2.49% a month, before tax +3.62%
+  the real accounts (a fixed number of coins; GST on funding paid): after tax +1.36% a month, before tax +1.97%
+  the pairs held averaged 82% of their target (10% of the day's equity), 8.3 pairs held on average
+
+minute data: 10 series not in the cache, asked for [25s]
+
+ROUND 28 (costs x5; the real accounts; after tax per month; $/yr against the base after each one's calibration)
+                 |  pre-tax     t   worst  down poorer | after T1  vs base  x1 T1  Oct+Nov | liq/yr stop/yr trim/yr refill/yr  skip  size | replay low wiped     E $ miss
+base (I5T-k1.5)  |   +1.97%  5.04  -2.30%  8/26  63.4% |   +1.36%       +0 +2.08%   -0.09% |    3.3     0.0    15.4       0.0   0.0   82% |      46.2%     0   -73.0    0
+F1.5             |   +3.03%  5.75  -1.97%  7/26  54.3% |   +2.09%      +87 +2.69%   +1.41% |    6.5     0.0    25.2      49.9   4.2   98% |       9.2%     0  -155.9    0
+F2               |   +2.75%  5.46  -3.28%  7/26  63.4% |   +1.89%      +64 +2.71%   -0.87% |    4.2     0.0    21.9      21.0   3.3   91% |      10.1%     0  -103.3    0
+G                |   +2.59%  7.11  -1.15%  5/26  54.3% |   +1.79%      +51 +2.38%   +3.11% |    2.3     0.0    17.7       0.0   0.5   85% |      46.7%     0   -40.6    0
+F1.5+G           |   +3.17%  6.82  -1.15%  5/26  54.3% |   +2.18%      +99 +3.00%   +3.56% |    6.5     0.0    24.7      38.2  13.1   99% |      13.7%     0  -191.8    0
+F2+G             |   +3.12%  6.96  -1.15%  6/26  54.3% |   +2.15%      +95 +2.85%   +3.37% |    2.8     0.0    20.0      14.0   1.9   92% |       7.5%     0  -209.7    0
+
+F1.5: FAIL -- replays: no wipe, lowest >= 25% of the half
+   difference vs the base: +87 $/yr after tax, HAC t 5.41, half-years 2024H2 $+0, 2025H1 $+13, 2025H2 $+67, 2026H1 $+134, 2026H2 $+61; Oct-Nov +1.51 pts
+   wobble: without BLESS worst -1.65% low 54.3%; without HANA worst -2.09% low 54.3%; without AIN worst -2.37% low 57.2%; without VANA worst -2.83% low 48.8%; without ARIA worst -2.71% low 54.3%; floor $75k worst -1.73% low 54.3%; floor $150k worst -1.57% low 55.1%
+   the lowest replay day 2026-04-13; the poorer account's lowest daily point on 2026-04-13
+
+F2: FAIL -- list wobble holds; replays: no wipe, lowest >= 25% of the half; Oct-Nov 2026 positive; ahead on Oct-Nov 2026 alone
+   difference vs the base: +64 $/yr after tax, HAC t 4.29, half-years 2024H2 $+0, 2025H1 $+6, 2025H2 $+47, 2026H1 $+117, 2026H2 $+32; Oct-Nov -0.77 pts
+   wobble: without BLESS worst -2.58% low 63.4%; without HANA worst -3.37% low 52.2%; without AIN worst -3.85% low 61.9%; without VANA worst -4.63% low 59.8%; without MEME worst -3.34% low 60.9%; floor $75k worst -3.35% low 63.4%; floor $150k worst -1.57% low 52.7%
+   the lowest replay day 2026-04-13; the poorer account's lowest daily point on 2026-04-13
+
+G: PASS
+   difference vs the base: +51 $/yr after tax, HAC t 3.88, half-years 2024H2 $+7, 2025H1 $+28, 2025H2 $+9, 2026H1 $+37, 2026H2 $+81; Oct-Nov +3.21 pts
+   wobble: without AIN worst -1.15% low 54.3%; without VANA worst -1.15% low 42.8%; without BLESS worst -1.15% low 54.3%; without MEME worst -1.15% low 41.8%; without ARIA worst -1.15% low 54.3%; floor $75k worst -1.15% low 54.3%; floor $150k worst -1.05% low 52.2%
+   the lowest replay day 2026-09-02; the poorer account's lowest daily point on 2026-09-02
+
+F1.5+G: FAIL -- list wobble holds; replays: no wipe, lowest >= 25% of the half
+   difference vs the base: +99 $/yr after tax, HAC t 5.26, half-years 2024H2 $+7, 2025H1 $+41, 2025H2 $+5, 2026H1 $+166, 2026H2 $+91; Oct-Nov +3.66 pts
+   wobble: without BLESS worst -1.15% low 54.3%; without HANA worst -1.15% low 40.7%; without VANA worst -1.15% low 23.9%; without AIN worst -1.15% low 44.1%; without MEME worst -1.15% low 42.4%; floor $75k worst -1.15% low 54.3%; floor $150k worst -1.05% low 41.0%
+   the lowest replay day 2026-04-13; the poorer account's lowest daily point on 2026-04-13
+
+F2+G: FAIL -- replays: no wipe, lowest >= 25% of the half
+   difference vs the base: +95 $/yr after tax, HAC t 5.84, half-years 2024H2 $+7, 2025H1 $+33, 2025H2 $+36, 2026H1 $+140, 2026H2 $+83; Oct-Nov +3.46 pts
+   wobble: without BLESS worst -1.15% low 54.3%; without HANA worst -1.15% low 52.9%; without AIN worst -1.15% low 54.3%; without VANA worst -1.15% low 42.7%; without MEME worst -1.15% low 42.2%; floor $75k worst -1.75% low 54.3%; floor $150k worst -1.05% low 52.2%
+   the lowest replay day 2026-04-13; the poorer account's lowest daily point on 2026-04-13
+
+   the base's wobble: without VANA worst -1.46% low 61.7%; without AIN worst -1.96% low 55.7%; without HANA worst -2.34% low 60.6%; without BLESS worst -2.27% low 63.4%; without M worst -1.46% low 45.5%; floor $75k worst -2.29% low 63.4%; floor $150k worst -1.67% low 60.3%
+
+ROUND 28 RESULT: the pick is G
+
+[56s]
