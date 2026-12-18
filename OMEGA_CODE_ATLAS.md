@@ -6,7 +6,7 @@
 
 **🎯 LIVE TARGET (the operator, 4 Oct 2026): live money on the Delta India vs CoinDCX trade (C542; was Pi42) in MARCH 2027,
 not later, if the gates pass** -- `reports/2026-10-04_live_march_roadmap.md` (gates G1-G5 written
-before any result, G6 added 9 Oct, stricter only; build steps B1 read-only 8 Oct, B2 order path 15 Nov, B3 dry run 15 Dec, B4 pilot
+before any result, G6 added 9 Oct, stricter only; build steps B1 read-only 8 Oct, B2 order path 15 Nov, B3 dry run 15 Dec (DONE 18 Dec: C554-C556), B4 pilot
 1 Feb; go/no-go 20 Feb). **Pending tasks run automatically on Opus 5.5 in ultracode** (the operator, 4-5 Oct: "Opus 5.5 or
 whichever is the latest model with ultracode"): every routine has `model: claude-opus-5-5` and first
 checks get_session (`flag_settings.ultracode` true AND `session_context.model` / `last_served_model`
@@ -14,7 +14,7 @@ claude-opus-5-5 or newer); if not, it pushes a prompt to switch and waits. **The
 Routines (all fire into this session; the 9 active ones re-read 9 Oct): DONE first Pi42 run `trig_01BrmGndVaY8XCaQghEGscEt`
 (5 Oct 01:05 UTC); DONE B1 `trig_01QxSwbjS8XPAzoFxQgNo8V1`; monthly review `trig_01JZa71yehwKWQQgbKtw5XHE`
 (1st, 09:56 IST); DONE Round 23 jump protection `trig_012MbGyCcxg2dL75KpKXLzGP` (fired 22 Oct, run 23 Oct: nothing passed, C547 information only); DONE B2 `trig_01XjNNKCDMzqwQjXGge7753r` (fired 15 Nov, finished 20 Nov: C550, the order path, dry, deployed 20 Nov 10:14 IST; C551 fixed its CoinDCX units the same day; cross margin on CoinDCX's rupee futures unconfirmed); end-Nov review `trig_012w7z29Wh77d1jX2vgYsHfq`;
-Dec refresh `trig_01UNB1hEcBW2pKAEadGSFswm`; B3 `trig_014fCVNMfi4FPxzJMkU69iDi`; B4
+Dec refresh `trig_01UNB1hEcBW2pKAEadGSFswm`; DONE B3 `trig_014fCVNMfi4FPxzJMkU69iDi` (fired 15 Dec, finished 18 Dec: C554-C556); B4
 `trig_0138V2rqcRrpPapkCgv2KCkD`; go/no-go `trig_0183TJJTMZgwLFsuynRn1RMw`; live day
 `trig_01657znZVsvZxzQZrunVxz5H`.
 
@@ -215,6 +215,88 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **B3 DONE: C554 + C555 + C556 (15-18 Dec 2026; report `reports/2026-12-15_b3_dry_run.md`; pre-registered first:
+  `reports/2026-12-15_b3_preregistration.md`, 4988a41c). C554 + C555 pushed 17 Dec (86ba91e; the session had stopped
+  at its usage limit 15 Dec 05:05 UTC, the operator asked to pick it up); C556 18 Dec.** Routine
+  `trig_014fCVNMfi4FPxzJMkU69iDi` (fired 15 Dec 04:17 UTC). `C550_LIVE_OK` / `C488_LIVE_OK` stay False.
+  - **Checked first (real data):** the server 5-17 Dec (C553 since the 12 Dec 03:40 restart; 16 Dec -$1.17 to $1,079.36,
+    NMR/DEEP in, AIXBT/AUCTION out; 17 Dec +$1.47 to **$1,080.83**, +8.08%; identity 1000 + 95.50 - 0.13 - 11.55 - 3.00 =
+    1080.83 = D $651.51 + C $429.32); STRK's stop by hand (25.00%; it used the STARTING half); Delta MARK 1h candles vs
+    CoinDCX's own (STRK 24 h: 0.04342/0.03780 vs 0.04342/0.03776); CoinDCX docs (update_leverage string + INR;
+    add/remove_margin position id + INTEGER rupees; positions/transactions filters by stage only, amount = PnL,
+    fee_amount, both INR for INR futures, x price_in_inr); Delta docs (wallet transaction types funding, commission,
+    cashflow, liquidation_fee, deposit, withdrawal, ...: B2's `_rent` filter 'funding' is right). **B2 slip:** positions
+    were read for `position_margin_type` (the ORDERS' field); positions carry `margin_type` (NULL = isolated) -- fixed.
+  - **C554 -- the order path (C550OrderPath):** Config `C550_MARGIN_CONFIRMED = ()` REPLACES `C550_CROSS_CONFIRMED`
+    (live = lock + both); `C550_DCX_LEVERAGE 5`, `C550_TOPUP_BELOW 0.95` / `_TO 1.0`, `C550_CAPITAL_FILE`. `_C550_PATHS`
+    + update_leverage, add_margin, remove_margin, GET wallets. `_c550_instrument` + maxlev, mmr (first tier), liq_fee.
+    `C550Venue.dcx_market(..., leverage, margin_type='isolated')`, `dcx_leverage`, `dcx_margin`. open_pair: leverage
+    first (refused -> nothing sent), isolated order, 'crossed' on the order or the POSITION halts, the leg records L,
+    pos_id, topup, parity (`par`, sizing marks), part-fill flag. `watch()`: the paper's minute extremes into `xv._mx`;
+    dry sims `tick()` (their stops and isolated liquidations at the marks); `_topups` (95% -> 100%, ceil rupees, most
+    endangered first, unserved = "move money to CoinDCX NOW" alert); `return_topups` at plan() (floor, <= recorded);
+    `trim_pair` (CoinDCX reducing order first, checked against the position, then Delta reduce-only; 'trim' close
+    journalled; Delta's cut owed is retried); `_dcx_own` (CoinDCX's own amount/fee_amount for exit/tpsl_exit/liquidation
+    or the trim's 'default' since it was sent; else the computed figure, `b_src` flagged); `sizing()` (capital from
+    data/ only: dry = the setting or the paper's own equity -> exactly the paper's contracts; live = min(setting, real
+    total), blocked without the file or a readable balance; `max_pairs` keeps held legs first); `accounts()` (the paper's
+    x scale, the CURRENT half); `_dry_wallet` (the sim's free = the paper's free x scale); `compare()` (pairs/sides,
+    contracts exact at scale 1, parity within a step, a resting stop, isolated at L; explained = a stated cause logged
+    by open_pair, max_pairs, the watch's closes, the paper's day closes, a restart; `cmp` saved: clean days, bad_days);
+    boot says the REAL accounts first (alert on a real position in dry); `_real_accts` half = (d + b) / 2.
+    `_C550Sim` (CoinDCX): positions isolated with their own margin (USDT), leverage per pair, `balance` (rupees),
+    add/remove margin rules and errors, wallets, `tx` records per trade (liquidation fee = what was left), `liq_px`,
+    `tick`, `order_mtype` / `pos_mtype` test switches.
+  - **C554 -- the paper (C524CrossVenue):** `C524_ISOLATED`, `C524_TRIM_K 1.5`, `C524_STOP_SLIP 0.05`; `_c554_on`
+    (CoinDCX venue), `_c554_rules` (L, mmr from `_c549_dcx_instr`, one cached instrument read shared with close-only),
+    `_c554_margin` (legacy legs migrate at the first run: m = notional / L at the last mark), `_c554_hl` + `_c554_fetch_hl`
+    (Delta MARK 1h + Binance 1h klines, else `_c554_dcx_candles`, else `_mx`; one read a coin an hour in `_C554_HL`,
+    shared with the test copies, which never fetch their own at the 06:00 run -- `_shared_hl`), `_c554_day` (sides6:
+    top-ups pro rata at the adverse extreme, liquidation at maintenance, stops set at the last run, liquidation kept
+    when lower; booked in the day; the pair's rent for that day not booked), `_c554_trims` (after exits, before entries;
+    a 'trim' close for the cut part, jx scaled), entries skipped without the margin (`nomargin`), `_c554_returns`,
+    `_c554_stops` (25% of the CURRENT half), even_out capped at CoinDCX's free; info `trims`, `trim_coins`, `stopped`,
+    `stop_coins`, `nomargin`, `free_b`; the daily line names trims, the day's closes and skipped entries; `_c544_close`
+    records carry `b_src`. **First run after install (17 Dec ledger, rehearsed with the code and CoinDCX's real rules,
+    all 5x / 1.5%):** margins $144.73 at 5x, free $284.59; no trim (NMR 1.02x the $108 target; the trim starts at
+    $162); stops NMR +266% .. KAITO +1607%; identity and months tie. **18 Dec, real:** NMR +23.0% / NOT +40.9% by the
+    run (CoinDCX's own 1h highs +23.7% / **+111%**), both short on CoinDCX: neutral pairs (CoinDCX -$43.53, Delta
+    +$43.79; CoinDCX 72% of the half); under I5T-k1.5 top-ups $31.48 + $59.08 from $284.59 free -> both kept (no top-up:
+    both liquidated at +18.2%); returns at the run ~$0.97 / $37.35. Paper $1,083.10 (+8.31%).
+  - **C555 (alerts):** `C555Alerts` (TradingBot.c555, ticked after c550): a logging handler picks lines matching
+    `_C555_PATTERNS` (kill switch, "move ... NOW", "C550 ALERT", the paper's trim clause, the order path's trim) and
+    sends them to Telegram (`_C555_HTTP`, token + chat id ONLY in data/alerts.json, chmod 600 or refused; never logged;
+    dedup 10 min on the number-masked text; a failure logged once an hour); one test message per set-up (hash in
+    data/c555_state.json); the heartbeat every 5 min from the main loop to data/heartbeat.json's url (healthchecks.io),
+    never logged. `C550OrderPath.account_check` every `C555_ACCT_S` 300 s (dry: the paper's live-marked margins x scale;
+    live: the real accounts) vs the CURRENT half: < 50% "move ... NOW" alert, < 65% a line, once a day a level.
+  - **C556 (tax):** `_c556_statement` (omega_tax_statement.py as a subprocess, `--out` and `--private` data/tax, edition
+    = the day; never reports/tax) from `C524CrossVenue._c556_after_run` after the daily run's line (live: the live
+    ledger too); `C540ReadOnly.xrec` / `_xrec_delta` / `_xrec_dcx` / `write_xrec` (read-only, its own read list:
+    Delta wallet transactions in the year's window by type x Rs/$; CoinDCX transactions every page, the year's kept,
+    amount and fee_amount x price_in_inr) -> data/tax/xrec_TY<year>.json (chmod 600; April-May also the year just
+    ended); `status()['tax']` from the statement's .json; the page's card "Your tax statement, this tax year"
+    (`renderTax`). `deploy/omega-logpush.sh`: copies data/tax ITR_*.json and xrec_*.json ONLY (never .md/.csv/
+    taxpayer.json) and c550_orders/dry/live.json; scrubs alerts.json and heartbeat.json like api_keys.json.
+    **On the 17 Dec ledger:** TY 2026-27 paper net ₹6,889 (gross ₹7,351, costs ₹462, turnover ₹69,354), tax ₹2,149;
+    26/26 checks; = the ledger's ₹6,870.45 + ₹38.87 (carry-in) - ₹20.49 (open, unrealised).
+  - **Tests:** `omega_c554_test.py` 75 checks (T1-T15), `omega_c555_test.py` 28 (A1-A5), `omega_c556_test.py` 34
+    (X1-X4; fixture `test_fixtures/c556_paper_ledger_20261217.json` = the server's ledger), `omega_c550_test.py` 65
+    (changed on purpose in 5 places: the flag's name, the blocked-live words, isolated at 5x, crossed halts, the live
+    tests carry the capital file and balances); `omega_c545_test.py` 1 place (the logs push now copies data/tax's
+    figures-only .json: exactly `ITR_TY*_rent_gap_*.json` and `xrec_TY*.json`, never .md/.csv/taxpayer.json). Found
+    while building: the copies' extra candle fetch at the shared 06:00 run (`omega_c541_test.py`) -- fixed
+    (`_shared_hl`); the dry wallet before the paper's first C554 run (legacy legs without margin) -- uses the dry book's
+    own margins. **Battery 70/71** on a history-complete copy (the 1: C545's old-rule check, adapted, passes); the final
+    code's affected suites + the boot test re-run: all pass.
+  - **Routines updated 18 Dec:** B4 `trig_0138V2rqcRrpPapkCgv2KCkD` and live day `trig_01657znZVsvZxzQZrunVxz5H` got a
+    "B3 RESULT" paragraph (live = `C550_LIVE_OK` + `C550_MARGIN_CONFIRMED` + `data/c550_capital.json`: the pilot
+    `{"usd": 200, "max_pairs": 2}`, March `{"usd": 1500}` or PARTIAL `{"usd": 500}`; the alerts, the doorbell, the C556
+    lines). The monthly review and the go/no-go read this entry (unchanged).
+  - **Line map (C556):** `_c549_dcx_instr` ~23667, `_c554_dcx_candles` ~23714, `_c554_capital` ~23727, `_c556_statement`
+    ~23807, `_c554_hl` ~24254, `_c554_day` ~24303, `_c554_trims` ~24393, `_c556_after_run` ~24982, `C540ReadOnly.xrec`
+    ~25737, `_C550Sim` ~26515, `_topups` ~27479, `trim_pair` ~27580, `account_check` ~27917, `sizing` ~27953, `compare`
+    ~28000, `_C555_PATTERNS` ~28202, `C555Alerts` ~28238, `renderTax` ~48749.
 - **C553 + MARCH AT $1,500 + THE SERVER'S OUTPUTS (4 Dec 2026, ~21:09-23:00 IST).** The operator: "yes , go with 1500
   usdt for March .. the output you requested is attached .. Also i would like the bot to show each months % profit before
   & after tax deduction".

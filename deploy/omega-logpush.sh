@@ -335,6 +335,19 @@ for f in "$REPO"/data/mode_v60.json "$REPO"/data/state_v60.json \
          "$REPO"/data/c538_dx.json "$REPO"/data/c538_b15.json; do
     [ -e "$f" ] && cp -f "$f" "$WT/logs/"
 done
+# C556 (B3): from data/tax/, ONLY the tax statement's figures (ITR_TY*_rent_gap_*.json) and the exchanges' own records
+# (xrec_TY*.json) -- never the statement's .md or .csv (the server copy carries your name and PAN), never
+# taxpayer.json. C554: the dry order path's book (c550_orders.json, c550_dry.json; c550_live.json once live) -- no
+# keys are ever written to any of them.
+# >>> C556 copy
+mkdir -p "$WT/logs/tax"
+for f in "$REPO"/data/tax/ITR_TY*_rent_gap_*.json "$REPO"/data/tax/xrec_TY*.json; do
+    case "$f" in *.json) if [ -e "$f" ]; then cp -f "$f" "$WT/logs/tax/"; fi ;; esac
+done
+for f in "$REPO"/data/c550_orders.json "$REPO"/data/c550_dry.json "$REPO"/data/c550_live.json; do
+    if [ -e "$f" ]; then cp -f "$f" "$WT/logs/"; fi
+done
+# <<< C556 copy
 [ "$copied" -gt 0 ] || exit 0
 
 # ─── SCRUB ───────────────────────────────────────────────────────────────
@@ -366,7 +379,8 @@ if [ -f "$KEYS_JSON" ]; then
         || die "a value from api_keys.json could not be scrubbed — refusing to push"
 fi
 # C545: the tax statement's identity file (name, PAN, exchange logins; data/tax/taxpayer.json, chmod 600). Nothing
-# writes it to a log, and data/tax/ is never copied -- this is the same literal scrub, in case one ever does.
+# writes it to a log, and from data/tax/ only the figures (.json) are copied (C556) -- this is the same literal
+# scrub, in case one ever does.
 TAXP_JSON="${OMEGA_BASE_PATH:-$REPO/data}/tax/taxpayer.json"
 if [ -f "$TAXP_JSON" ]; then
     PYBIN="$(command -v python3 || true)"
@@ -375,6 +389,17 @@ if [ -f "$TAXP_JSON" ]; then
     "$PYBIN" "$REPO/deploy/omega-scrub-keys.py" "$TAXP_JSON" "$WT/logs" >/dev/null \
         || die "a value from taxpayer.json could not be scrubbed — refusing to push"
 fi
+# C555 (B3): the phone-alert channel's token and chat id (data/alerts.json) and the heartbeat's ping address
+# (data/heartbeat.json), both chmod 600. Nothing writes them to a log; the same literal scrub, in case one ever does.
+for SJ in "${OMEGA_BASE_PATH:-$REPO/data}/alerts.json" "${OMEGA_BASE_PATH:-$REPO/data}/heartbeat.json"; do
+    if [ -f "$SJ" ]; then
+        PYBIN="$(command -v python3 || true)"
+        [ -n "$PYBIN" ] && [ -f "$REPO/deploy/omega-scrub-keys.py" ] \
+            || die "$(basename "$SJ") exists but python3 or deploy/omega-scrub-keys.py is missing — refusing to push"
+        "$PYBIN" "$REPO/deploy/omega-scrub-keys.py" "$SJ" "$WT/logs" >/dev/null \
+            || die "a value from $(basename "$SJ") could not be scrubbed — refusing to push"
+    fi
+done
 
 cd "$WT" || die "cannot enter the worktree"
 # ═══ C476: "NOTHING TO COMMIT" IS NOT "NOTHING TO PUSH" ═══════════════

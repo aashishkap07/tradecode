@@ -232,8 +232,15 @@ ok("a copy written anywhere else is masked (PAN, name, logins, bank)",
    r.returncode == 0 and 'ABCDE1234F' not in pub and 'AB******4F' in pub and 'Test Person Name' not in pub
    and 'someone@example.com' not in pub and '4321' not in pub and 'CDX778899' not in pub)
 LP = open(os.path.join(REPO, 'deploy', 'omega-logpush.sh')).read()
-ok("the logs push scrubs every value of taxpayer.json too, and never copies data/tax/",
-   'tax/taxpayer.json' in LP and 'omega-scrub-keys.py" "$TAXP_JSON"' in LP and '"$REPO"/data/tax' not in LP)
+# C556 (B3, on purpose; pre-registered item 16): the logs push now copies the statement's and the exchanges' records'
+# figures (.json) from data/tax/ -- and nothing else there (never the .md or .csv, which carry the identity, never
+# taxpayer.json). Was: '"$REPO"/data/tax' not in LP.
+import re as _re
+ok("the logs push scrubs every value of taxpayer.json too, and copies from data/tax/ only the figures-only .json files",
+   'tax/taxpayer.json' in LP and 'omega-scrub-keys.py" "$TAXP_JSON"' in LP
+   and sorted(set(_re.findall(r'"\$REPO"/data/tax/[^\s";]*', LP))) == ['"$REPO"/data/tax/ITR_TY*_rent_gap_*.json',
+                                                                    '"$REPO"/data/tax/xrec_TY*.json'],
+   str(sorted(set(_re.findall(r'"\$REPO"/data/tax/[^\s";]*', LP)))))
 GI = open(os.path.join(REPO, '.gitignore')).read()
 ok("git ignores data/tax/ (the identity file and the full copies)", '/data/tax/' in GI)
 

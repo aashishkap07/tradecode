@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C555'
+_OMEGA_VERSION = 'C556'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -3218,6 +3218,9 @@ class Config:
         self.C555_HEARTBEAT_S = 300             # C555: the dead-man's switch's ping, every 5 minutes
         self.C555_DEDUP_S = 600                 # C555: the same alert at most once in 10 minutes
         self.C555_ACCT_S = 300                  # C555: the order path's account check, every 5 minutes (paper: hourly)
+        self.C556_TAX_DAILY = True              # C556: the tax statement after each daily run, into data/tax/ ONLY
+        self.C556_XREC = True                   # C556: the reconcile step: each exchange's own records, read-only, daily
+        self.C556_XREC_PAGES = 300              # C556: at most this many pages (100 records each) an exchange a read
         self.C530_PENDLE_EQUITY = 100.0         # C530: at most $100
         self.C530_PENDLE_RUN_UTC = (0, 40)      # C530: once a day, after cross-venue (00:30); marked every 6 h
         self.C530_PENDLE_TAX = 0.312            # C530: a VDA -- 30% + 4% cess on the gain, a loss offsets nothing
@@ -23771,6 +23774,48 @@ def _c544_month(ms):
     return datetime.utcfromtimestamp(int(ms) / 1000 + _C544_IST).strftime('%Y-%m')
 
 
+import subprocess                             # C556: the tax statement runs as its own process (omega_tax_statement.py)
+
+_C556_RUN = subprocess.run                    # C556 (tests replace it)
+_C556_DELTA_TYPES = {                         # C556: Delta's wallet transaction types (its API docs) -> the statement's lines
+    'cashflow': 'realised', 'settlement': 'realised', 'funding': 'funding', 'commission': 'fees',
+    'liquidation_fee': 'fees', 'commission_rebate': 'fees', 'deposit': 'deposits', 'external_deposit': 'deposits',
+    'withdrawal': 'withdrawals', 'withdrawal_cancellation': 'withdrawals'}
+
+
+def _c556_ms(v):
+    """C556: an exchange's time stamp as ms -- an epoch in seconds, ms or microseconds, or an ISO 8601 string; 0 if not"""
+    try:
+        x = float(v)
+        return int(x * 1000) if x < 1e11 else (int(x) if x < 1e14 else int(x / 1000))
+    except Exception:
+        pass
+    try:
+        d = datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+        return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp() * 1000)
+    except Exception:
+        return 0
+
+
+def _c556_ty_bounds(ty):
+    """C556: an Indian tax year's [start, end) in ms: 1 April 00:00 IST to the next 1 April 00:00 IST"""
+    y = int(str(ty)[:4])
+    f = lambda yy: int(datetime(yy, 4, 1, tzinfo=timezone.utc).timestamp() * 1000) - _C544_IST * 1000
+    return f(y), f(y + 1)
+
+
+def _c556_statement(ledger_path, day, live=False):
+    """C556: omega_tax_statement.py on this ledger, edition = the day, written into data/tax/ -- the private folder
+    on the server (the identity file lives there), NEVER reports/tax/. Returns (checks ok, its one summary line)."""
+    out = os.path.join(BASE_PATH, 'tax')
+    os.makedirs(out, mode=0o700, exist_ok=True)
+    exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omega_tax_statement.py')
+    args = [sys.executable, exe, ledger_path, '--out', out, '--private', out, '--edition', str(day)] + (['--live'] if live else [])
+    r = _C556_RUN(args, capture_output=True, text=True, timeout=180)
+    line = next((x for x in (r.stdout or '').splitlines() if x.startswith('tax year')), '')
+    return r.returncode == 0, line or f"it stopped (exit {r.returncode}): {(r.stderr or '').strip()[-160:]}"
+
+
 def _c545_ty(ms):
     """C545: the Indian tax year (1 April - 31 March, IST) of a time in ms, e.g. '2026-27'"""
     d = datetime.utcfromtimestamp(int(ms) / 1000 + _C544_IST)
@@ -24709,6 +24754,7 @@ class C524CrossVenue(_C501Store):
                         f"{' | not opened, ' + self.v2() + ' free balance short for its margin: ' + ', '.join(inf['nomargin']) if inf.get('nomargin') else ''}"
                         + self._jump_text(inf.get('jump'))                                    # C547
                         + f" [{time.time() - t0:.0f}s]")
+            self._c556_after_run()                                                            # C556
         except Exception as ex:
             self._fail_at = time.time()
             logger.warning(f"⚠️ C524 cross-venue run failed ({type(ex).__name__}: {ex}) -- retrying in 5 min")
@@ -24932,6 +24978,53 @@ class C524CrossVenue(_C501Store):
         except Exception as e:
             return dict(rows=[], error=f"{type(e).__name__}: {e}")
 
+    # ── C556 (B3): the tax statement on the server, every day ──────────────────────────────────────────────────────
+    def _c556_after_run(self):
+        """after the daily run: the paper's tax statement into data/tax/ (edition = the day); the exchanges' own records
+        beside it (the reconcile step, read-only); live, the live ledger's statement too, which sets them side by side.
+        Nothing here can stop the bot."""
+        if not bool(getattr(self.cfg, 'C556_TAX_DAILY', True)):
+            return
+        try:
+            good, line = _c556_statement(os.path.join(BASE_PATH, self.STATE_FILE), self.last_run)
+            (logger.info if good else logger.warning)(
+                f"   \U0001f9fe C556 tax statement (paper) written on the server to data/tax/: {line}"
+                + ('' if good else ' -- its checks did not pass: please tell me'))
+        except Exception as ex:
+            logger.warning(f"⚠️ C556 the tax statement could not be written ({type(ex).__name__})")
+        c540 = getattr(self.bot, 'c540', None)
+        if c540 is not None and bool(getattr(self.cfg, 'C556_XREC', True)) and hasattr(c540, 'write_xrec'):
+            try:
+                c540.write_xrec()
+            except Exception as ex:
+                logger.warning(f"⚠️ C556 the exchanges' own records could not be read ({type(ex).__name__})")
+        c550 = getattr(self.bot, 'c550', None)
+        if c550 is not None and hasattr(c550, 'live') and c550.live():
+            try:
+                good, line = _c556_statement(c550._file(), self.last_run, live=True)
+                (logger.info if good else logger.warning)(
+                    f"   \U0001f9fe C556 tax statement (LIVE) written on the server to data/tax/: {line}"
+                    + ('' if good else ' -- a check or a reconciliation line did not pass: please tell me'))
+            except Exception as ex:
+                logger.warning(f"⚠️ C556 the live tax statement could not be written ({type(ex).__name__})")
+
+    def _c556_tax_safe(self):
+        """the page's summary of the statement: its section 3 (turnover, gross profit, expenditure, net) and the tax,
+        from the .json the daily run wrote into data/tax/ (figures only); None until there is one"""
+        try:
+            ty = _c545_ty(time.time() * 1000)
+            p = os.path.join(BASE_PATH, 'tax', f'ITR_TY{ty}_rent_gap_PAPER.json')
+            if not os.path.exists(p):
+                return None
+            j = json.load(open(p))
+            pl = (j.get('itr') or {}).get('pl_no_accounts_speculative') or {}
+            return dict(ty=j.get('ty'), edition=j.get('edition'), prepared=j.get('prepared'), turnover=pl.get('turnover'),
+                        gross=pl.get('gross_profit'), expenditure=pl.get('expenditure'), net=pl.get('net'),
+                        taxable=j.get('taxable'), tax=j.get('tax'), checks_ok=bool(j.get('checks_ok')),
+                        done=(j.get('complete') or {}).get('done'), of=(j.get('complete') or {}).get('of'))
+        except Exception as e:
+            return dict(error=type(e).__name__)
+
     def status(self):
         with self._lock:
             base = self.start_equity
@@ -24951,6 +25044,7 @@ class C524CrossVenue(_C501Store):
                         same_max=self.same_cap(),                                                     # C546
                         jump=self.jump_risk(),                                                        # C547
                         months=self._months_safe(),                                                   # C553
+                        tax=self._c556_tax_safe(),                                                    # C556
                         record=_c490_record(np.array([self.daily[k] for k in sorted(self.daily)], float)),
                         margins=self._margins_safe(), pending=self._pending_safe(), rebased=self.rebased[-1:],
                         transfers=self.transfers[-5:], n_transfers=len(self.transfers), v2=self.v2(),
@@ -25638,6 +25732,117 @@ class C540ReadOnly:
         if self.keys and self.loose and self._said.get('loose') != int(now // 86400):
             self._said['loose'] = int(now // 86400)
             logger.warning(f"🚨 C540 {os.path.join(BASE_PATH, 'api_keys.json')} is readable by other users -- run: chmod 600 on it")
+
+    # ── C556 (B3): the reconcile step -- each exchange's own records for a tax year (read-only) ─────────────────────
+    def xrec(self, ty, now_ms=None):
+        """each exchange's own figures for the Indian tax year `ty`, in rupees, signed as the exchange shows them, in
+        omega_tax_statement.load_xrec's schema -- so the statement's section 10 sets them beside the journal's (agree =
+        within Rs 10 a line). Only this client's read paths. Delta (/v2/wallet/transactions, the year's window): cashflow
+        and settlement = realised, funding, commission + liquidation fee + rebates = fees, deposits, withdrawals, and its
+        'balance' at the year end once the year is over; dollars x Delta's Rs/$. CoinDCX (positions/transactions, every
+        page, the year's records kept): amount x price_in_inr (funding apart, the rest realised), fee_amount x
+        price_in_inr as the fees (negative) -- C551's conversion (rupees as they are, USDT at its rate). A venue with
+        no key is left out; one that cannot be read says why (its lines are then not compared)."""
+        now_ms = int(now_ms or time.time() * 1000)
+        t0, t1 = _c556_ty_bounds(ty)
+        pages = int(getattr(self.cfg, 'C556_XREC_PAGES', 300))
+        rates = _c550_rates()
+        rd = rates[0] if rates else 85.0
+        out = dict(made=datetime.utcfromtimestamp(now_ms / 1000 + _C544_IST).strftime('%d %b %Y %H:%M') + ' IST',
+                   source="omega C556: each exchange's own records, read with the read-only client (C540's read list)",
+                   ty=ty, through='the year end' if now_ms >= t1 else 'now')
+        for v, name, fn in (('delta_india', 'Delta', lambda: self._xrec_delta(t0, min(t1, now_ms), rd, now_ms >= t1, pages)),
+                            ('coindcx', 'CoinDCX', lambda: self._xrec_dcx(t0, min(t1, now_ms), pages))):
+            if v not in (self.keys or {}):
+                continue
+            try:
+                out[name] = fn()
+            except C540Refused as ex:
+                out[name] = dict(error=str(ex))
+            except Exception as ex:
+                out[name] = dict(error=f'not reached ({type(ex).__name__})')
+        return out
+
+    def _xrec_delta(self, t0, t1, rd, ended, pages):
+        tot = dict(realised=0.0, funding=0.0, fees=0.0, deposits=0.0, withdrawals=0.0)
+        n, after, done, last = 0, None, False, None
+        for _ in range(pages):
+            prm = {'start_time': int(t0) * 1000, 'end_time': int(t1) * 1000 - 1, 'page_size': 100}
+            if after:
+                prm['after'] = after
+            tx = self._get('delta_india', '/v2/wallet/transactions', prm) or {}
+            rows = tx.get('result') or []
+            for r in rows:
+                m = 1.0 if str(r.get('asset_symbol') or '').upper() == 'INR' else rd
+                k = _C556_DELTA_TYPES.get(str(r.get('transaction_type') or ''))
+                if k:
+                    tot[k] += self._f(r.get('amount')) * m
+                t = _c556_ms(r.get('created_at'))
+                if last is None or t >= last[0]:
+                    last = (t, self._f(r.get('balance')) * m)
+                n += 1
+            after = (tx.get('meta') or {}).get('after')
+            if not after or not rows:
+                done = True
+                break
+        out = {k: round(x, 2) for k, x in tot.items()}
+        out.update(balance_ye=round(last[1], 2) if (ended and last) else None, n=n, complete=done,
+                   unit=f'dollars x Rs {rd:g}')
+        return out
+
+    def _xrec_dcx(self, t0, t1, pages):
+        tot = dict(realised=0.0, funding=0.0, fees=0.0)
+        n, done = 0, False
+        for pg in range(1, pages + 1):
+            rows = self._get('coindcx', '/exchange/v1/derivatives/futures/positions/transactions',
+                             {'stage': 'all', 'page': str(pg), 'size': '100', 'margin_currency_short_name': ['INR', 'USDT']})
+            rows = rows if isinstance(rows, list) else []
+            for r in rows:
+                if not (t0 <= _c556_ms(r.get('created_at')) < t1):
+                    continue
+                k = self._f(r.get('price_in_inr')) or 1.0
+                tot['funding' if r.get('stage') == 'funding' else 'realised'] += self._f(r.get('amount')) * k
+                tot['fees'] -= self._f(r.get('fee_amount')) * k
+                n += 1
+            if len(rows) < 100:
+                done = True
+                break
+        out = {k: round(x, 2) for k, x in tot.items()}
+        out.update(deposits=None, withdrawals=None, balance_ye=None, n=n, complete=done,
+                   unit='rupees (amount and fee_amount x price_in_inr, as C551)')
+        return out
+
+    def write_xrec(self, now_ms=None):
+        """after the daily run: data/tax/xrec_TY<year>.json (chmod 600) for this tax year -- and in April and May also
+        the year just ended (its balances at 31 March). Returns [(year, its figures)]."""
+        if not self.active() or not self.keys:
+            return []
+        now_ms = int(now_ms or time.time() * 1000)
+        tys = [_c545_ty(now_ms)]
+        if datetime.utcfromtimestamp(now_ms / 1000 + _C544_IST).month in (4, 5):
+            tys.append(_c545_ty(now_ms - 70 * 86400000))
+        done = []
+        for ty in tys:
+            x = self.xrec(ty, now_ms)
+            path = os.path.join(BASE_PATH, 'tax', f'xrec_TY{ty}.json')
+            os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+            fd = os.open(path + '.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, 'w') as h:
+                json.dump(x, h, indent=1)
+            os.replace(path + '.tmp', path)
+            os.chmod(path, 0o600)
+            done.append((ty, x))
+            bits = []
+            for name in ('Delta', 'CoinDCX'):
+                y = x.get(name)
+                if y is None:
+                    continue
+                bits.append(f"{name} not read ({y['error']})" if 'error' in y else
+                            f"{name} {y['n']} record(s): realised Rs {y['realised']:,.2f}, funding Rs {y['funding']:,.2f}, "
+                            f"fees Rs {y['fees']:,.2f}" + ('' if y.get('complete') else ' (MORE pages than read)'))
+            logger.info(f"   \U0001f9fe C556 the exchanges' own records for {ty} (read-only) -> data/tax/xrec_TY{ty}.json: "
+                        + ('; '.join(bits) or 'no exchange keys'))
+        return done
 
     def line(self, v, s):
         if v == 'delta_india':
@@ -27784,8 +27989,10 @@ class C550OrderPath:
     def _dry_wallet(self, xv, accts, scale):
         sim = self.sims['coindcx']
         rd = self._rt()[0]
-        try:
-            free = float(xv._c554_free()) * scale if hasattr(xv, '_c554_free') and xv._c554_on() else None
+        try:                                                 # (a paper leg from before C554 has no margin until the
+            free = (float(xv._c554_free()) * scale            #  paper's next run: then the dry book's own margins)
+                    if hasattr(xv, '_c554_free') and xv._c554_on()
+                    and all(p.get('m') is not None for p in (getattr(xv, 'pairs', None) or {}).values()) else None)
         except Exception:
             free = None
         if free is None:
@@ -47735,6 +47942,7 @@ details.fold>.inner>section:first-child,details.fold>.inner>.grid:first-child{ma
 <div id="simple" class="plain" hidden>
   <section><h2>Your money (your plan)</h2><div id="s-money">&mdash;</div></section>
   <section><h2>Month by month, before and after tax</h2><div id="s-months">&mdash;</div></section>
+  <section><h2>Your tax statement, this tax year</h2><div id="s-tax">&mdash;</div></section>
   <section><h2>Your two accounts</h2><div id="s-acc">&mdash;</div></section>
   <section><h2>Your pairs (one coin, two opposite bets)</h2><div id="s-pairs">&mdash;</div></section>
   <section><h2>What happens next</h2><div id="s-next">&mdash;</div></section>
@@ -48528,6 +48736,7 @@ function renderSimple(d){
     '<div class="s">'+(P.paper?'<b>Live trading is locked.</b> Real money is planned for March 2027, only if the tests in the plan pass.':
       '<b class="bad">Live trading is ON.</b>')+'</div>';
   try{renderMonths(xv)}catch(e8){q('s-months').textContent='months: '+e8}   /* C553 */
+  try{renderTax(xv)}catch(e9){var b9=q('s-tax');if(b9)b9.textContent='tax: '+e9}   /* C556 */
   try{renderTests(d,xv)}catch(e6){q('s-test').textContent='tests: '+e6}
   try{renderReal(d)}catch(e7){q('realacc').textContent='real accounts: '+e7}
   var ex=(P.rows||[]).filter(function(r){return !r.plan&&r.start>0}).map(function(r){
@@ -48538,6 +48747,27 @@ function renderSimple(d){
 
 /* C553: the operator, 4 Dec 2026: "i would like the bot to show each months % profit before & after tax deduction".
    The ledger's own daily record, compounded by calendar month (C524CrossVenue.months); tax on each tax year's net. */
+/* C556: section 3 of the tax statement the bot writes on the server every morning (data/tax/; figures only here) */
+function renderTax(xv){
+  var T=xv.tax,box=q('s-tax');
+  if(!box)return;
+  if(!T){box.innerHTML='<span class="muted">appears after the next 06:00 run: the bot writes your tax statement on the server every morning</span>';return}
+  if(T.error){box.innerHTML='<span class="muted">unavailable: '+T.error+'</span>';return}
+  var r=function(v){v=Math.round(Number(v)||0);return (v<0?'\u2212':'')+'\u20b9'+Math.abs(v).toLocaleString('en-IN')};
+  var dy=String(T.edition||'');
+  var h='<table class="pairs"><tr><th>tax year '+T.ty+' (April to March)</th><th>\u20b9</th></tr>'+
+    '<tr><td>A. Turnover (each leg\u2019s gains and losses, added up)</td><td>'+r(T.turnover)+'</td></tr>'+
+    '<tr><td>B. Gross profit</td><td>'+r(T.gross)+'</td></tr>'+
+    '<tr><td>C. Costs (exchange fees, GST, transfer charges)</td><td>'+r(T.expenditure)+'</td></tr>'+
+    '<tr><td><b>D. Net income from the business (B \u2212 C)</b></td><td><b>'+r(T.net)+'</b></td></tr>'+
+    '<tr><td>Tax on it at 31.2%</td><td>'+r(T.tax)+'</td></tr></table>';
+  h+='<div class="s muted">Section 3 of your tax statement, written on the server this morning'+(dy?' ('+dayMon(dy)+')':'')+
+    ': the paper plan\u2019s figures in rupees, at \u20b985 a dollar. '+
+    (T.checks_ok?'Every position in it agrees with the plan\u2019s own figures. ':'<b class="bad">A check did not pass. Please tell me.</b> ')+
+    'The full statement, with your name and PAN, stays on the server; only these figures leave it.</div>';
+  box.innerHTML=h;
+}
+
 function renderMonths(xv){
   var M=xv.months||{},R=M.rows||[],box=q('s-months');
   if(!box)return;
