@@ -1,0 +1,258 @@
+00:32:32 | 📊 Paper Mode
+00:32:33 | ✅ Connected | 776 futures markets (Binance USDⓈ-M)
+00:32:33 | 📊 Binance Fees: Maker 0.02% | Taker 0.05%
+00:32:33 | 📊 Market type: PERPETUAL FUTURES (swap) — verified
+00:32:33 | 📋 Limit Orders: ENABLED (offset 0.1%) -- the idle intraday scanner's; the book trades with market orders
+00:32:33 | 📂 Loaded state: $489.91 realised | 0 intraday positions | available $426.66 before open P&L (locked $63.25)
+00:32:33 | 📐 RISK @ $489.91: monthly dial 20% = $105.01/month (20% of this month's anchor $525.03)  |  the portfolio book trades: its month guard closes the book if MARKED equity falls that far below the month's anchor [C497]
+ 
+  ================================================================================================
+  OMEGA C557  PAPER  Binance perps
+  19 Dec 2026   00:32
+  start $489.91 realised  risk dial 20%/month
+  ================================================================================================
+ 
+  RISK FRAME -------------------------------------------------------------------------------------
+  EQUITY    $489.91 realised  776 markets
+  MONTH     dial 20% = $105.01 this month
+            used $35.13 realised (the guard counts MARKED equity once prices load)
+  BOOK      daily trend + momentum + carry, rebalanced 00:05 UTC
+            month guard on MARKED equity (open P&L counts)  intraday scanner idle
+  ------------------------------------------------------------------------------------------------
+ 
+00:32:33 |    (legacy Flask page not installed — the dashboard is the control panel)
+00:32:33 | 🌐 Remote control on http://0.0.0.0:8138 — TOKEN REQUIRED
+00:32:33 |    📱 Local network: http://10.0.0.160:8138/?t=<your token> (this machine's own address)
+00:32:33 |    🌍 Internet: put a Cloudflare Tunnel in front of this port.
+00:32:33 |        See deploy/DEPLOY.md — one command, no open ports, free.
+00:32:33 | ============================================================
+00:32:33 | 🤖 OMEGA V60 — INFORMATION ENGINE (C466)
+00:32:33 | 📊 C532 YOUR PLAN (paper until you go live): Delta vs CoinDCX funding gap (both in rupees) $1000 = $1000 of your $1000
+00:32:33 | 📊 C503 WHAT IS RUNNING -- the portfolio book trades the Binance paper account (an experiment, not your plan):
+00:32:33 |    RULE   C2 N2+N3 + range vol (GK): C2 = residual momentum, no crowded shorts (N2+N3) -- a FORWARD TEST in paper (C510); the admitted rule is scored beside it in the rule tournament
+00:32:33 |    BOOK   trend (C1) + momentum (C2) + carry (C3), equal risk; vol target 27% from the 20% dial; gross <= 3x equity; top 20 crypto; $6 minimum; 30% band
+00:32:33 |           rebalanced daily 00:05 UTC with market orders (paper fills at the ask/bid, taker 0.05%); 5x cross margin; funding at each coin's own interval; its one limit is the month guard on MARKED equity
+00:32:33 |    PAPER  never touches the account: rule tournament (C510, 9 rules on the same prices) at each rebalance · the same book on Delta Exchange India, $500 (C521), an experiment · Delta vs CoinDCX funding spread, both legs, $1000 (C532/C542: both in rupees; CoinDCX's rates are Binance's)
+00:32:33 |    IDLE   the intraday scanner, the OLD strategy (139 trades, 44W/95L before the 29 Sep 2026 fresh start; it lost after fees): it opens nothing, and its boot description is not printed (OMEGA_ENGINE=intraday runs and describes it)
+00:32:33 | 💡 Stop safely: sudo systemctl stop omega (Ctrl+C only when run by hand)
+00:32:33 | ============================================================
+00:32:33 | 🔄 Monitoring thread started — SPLIT LOOP [C397]: FAST leg every 0.8s (prices in PARALLEL → hard stop, trailing floor, peak floor, capture floor); SLOW leg every 20s (OHLCV/DRI) and 90s (BTC/ETH regime, AFTER positions are checked, never before) -- it watches INTRADAY positions; the book has no stops, its one limit is the month guard
+00:32:34 |    🇮🇳 C534 CoinDCX's coin list loaded: 506 rupee perps (api.coindcx.com); held pairs CoinDCX does not list, closed at the next daily run: none
+00:32:35 |    🏦 C527 Binance Flexible Savings USDT: 4.43% = 1.43% market + 3.00% on the first 200 USDT (read every 6 h)
+00:32:42 |    🔍 C540 real account (read-only) Delta India: no balance, 0 position(s), rent last 24 h +0.0000, 0 fill(s) | the paper ledger holds 10 pairs; nothing is traded live
+00:32:42 |    🔍 C540 real account (read-only) Pi42: INR 0.00 (margin 0.00), 0 position(s), rent last 24 h INR +0.00 (GST +0.00), 0 fill(s) | nothing is traded live
+00:32:42 |    🔍 C540 real account (read-only) CoinDCX: futures no futures balance; rupee wallet INR 0.07, 0 position(s), rent last 24 h 0 | nothing is traded live
+00:32:42 |    🧾 C550 (dry) boot: the real accounts first -- Delta India no balance, 0 position(s); CoinDCX no balance, 0 position(s)
+00:32:42 |    🧾 C550 (dry) boot: a restart -- the dry book starts again (the in-memory exchanges are empty)
+00:32:42 |    🧾 C550 (dry) boot: both exchanges read; 0 pair(s) matched
+00:32:43 |    🧾 C550 (dry) AIN: opened short Delta / long CoinDCX -- CoinDCX buy 721 at 0.062385 (INR margin, isolated 5x), then Delta sell 9 contracts at 0.0623631 [c550-261218-AIN-d-open]; rupees: CoinDCX Rs 4,768 vs Delta Rs 4,771
+00:32:43 |    🧾 C550 (dry) ARIA: opened short Delta / long CoinDCX -- CoinDCX buy 312 at 0.174005 (INR margin, isolated 5x), then Delta sell 39 contracts at 0.173721 [c550-261218-ARIA-d-open]; rupees: CoinDCX Rs 5,755 vs Delta Rs 5,759
+00:32:44 |    🧾 C550 (dry) BEAT: opened short Delta / long CoinDCX -- CoinDCX buy 2073 at 0.04464 (INR margin, isolated 5x), then Delta sell 259 contracts at 0.0445747 [c550-261218-BEAT-d-open]; rupees: CoinDCX Rs 9,809 vs Delta Rs 9,813
+00:32:45 |    🧾 C550 (dry) DEEP: opened long Delta / short CoinDCX -- CoinDCX sell 9379 at 0.01018 (INR margin, isolated 5x), then Delta buy 1168 contracts at 0.0101951 [c550-261218-DEEP-d-open]; rupees: CoinDCX Rs 10,121 vs Delta Rs 10,122
+00:32:45 |    🧾 C550 (dry) JCT: opened short Delta / long CoinDCX -- CoinDCX buy 44846 at 0.0008175 (INR margin, isolated 5x), then Delta sell 56 contracts at 0.00081643 [c550-261218-JCT-d-open]; rupees: CoinDCX Rs 3,886 vs Delta Rs 3,886
+00:32:45 |    🧾 C550 (dry) KAITO: opened short Delta / long CoinDCX -- CoinDCX buy 250.8 at 0.11205 (INR margin, isolated 5x), then Delta sell 312 contracts at 0.112334 [c550-261218-KAITO-d-open]; rupees: CoinDCX Rs 2,979 vs Delta Rs 2,979
+00:32:46 |    🧾 C550 (dry) MEME: opened short Delta / long CoinDCX -- CoinDCX buy 222238 at 0.00035015 (INR margin, isolated 5x), then Delta sell 2766 contracts at 0.00035084 [c550-261218-MEME-d-open]; rupees: CoinDCX Rs 8,249 vs Delta Rs 8,249
+00:32:46 |    🧾 C550 (dry) NMR: opened long Delta / short CoinDCX -- CoinDCX sell 12 at 9.3285 (INR margin, isolated 5x), then Delta buy 15 contracts at 9.34034 [c550-261218-NMR-d-open]; rupees: CoinDCX Rs 11,866 vs Delta Rs 11,909
+00:32:46 |    🧾 C550 (dry) NOT: opened long Delta / short CoinDCX -- CoinDCX sell 159449 at 0.00028565 (INR margin, isolated 5x), then Delta buy 1986 contracts at 0.000286 [c550-261218-NOT-d-open]; rupees: CoinDCX Rs 4,828 vs Delta Rs 4,828
+00:32:47 |    🧾 C550 (dry) STRK: opened long Delta / short CoinDCX -- CoinDCX sell 1363.8 at 0.044275 (INR margin, isolated 5x), then Delta buy 17 contracts at 0.0442945 [c550-261218-STRK-d-open]; rupees: CoinDCX Rs 6,401 vs Delta Rs 6,401
+00:32:47 |    🧾 C550 (dry) emergency stops (account at 25% of its half): AIN Delta short at 0.688437; ARIA Delta short at 1.61851; BEAT Delta short at 0.262129; DEEP CoinDCX short at 0.0315268; JCT Delta short at 0.0108783; KAITO Delta short at 1.91832; MEME Delta short at 0.00238796; NMR CoinDCX short at 26.0128; NOT CoinDCX short at 0.0015413; STRK CoinDCX short at 0.19108
+00:32:47 |    🧾 C550 (dry) day 2026-12-18: 10 pair(s) held on both exchanges; dry vs paper: 1 explained, 0 unexplained; clean days in a row 1; would be blocked live: the lock C550_LIVE_OK is off; the margin set-up (Delta cross, CoinDCX isolated) not confirmed on CoinDCX and Delta India; no capital setting (data/c550_capital.json) | real accounts (read-only): Delta India 0, 0 position(s); CoinDCX 0, 0 position(s) | the plan's accounts: Delta $698.99, CoinDCX $385.20 (the stops: 25% of the current half $542.10)
+00:32:47 |    📵 C555 phone alerts are off: data/alerts.json is not there. The alert lines stay in the log. To turn them on: make a Telegram bot (@BotFather), send it one message, and put {"telegram": {"token": "<its token>", "chat_id": "<your id>"}} in data/alerts.json, chmod 600
+00:32:47 |    💓 C555 the dead-man's switch is off: data/heartbeat.json is not there. To turn it on: make a check on healthchecks.io (period 5 minutes, grace 10), and put {"url": "<its ping address>"} in data/heartbeat.json, chmod 600
+00:32:47 | 💼 C488: portfolio engine ON -- the intraday scanner opens no new positions (OMEGA_ENGINE=intraday restores it); the book holds 11 positions
+ 
+  00:40  up 0h08m  daily book --------------------------------------------------------------------
+  PLAN      $1,084.31 of $1,000.00 ($+84.31)  after tax on net profit $1,058.01
+            Delta vs CoinDCX funding gap $1,084.31  paper
+  BELOW     experiments, not your money
+  EQUITY    $483.28  unreal $-6.63
+  OPEN      no intraday positions  book holds 11 (BOOK row)  free $420.03 after open P&L
+  DELTA     $485.70 (-2.86%)  11 held  fees $4.49  funding $+14.08
+            paper experiment: the book on Delta
+  XVENUE    $1,083.10 (+8.31%)  10 pairs  funding $+97.40  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $15.61, 73 days  3-day avg: ahead $0.33, 73 days
+            15 x 12%: ahead $33.63, 71 days  paper, vs your daily rule
+  BOOK      11 pos gross $308.84 (0.64x)  open $-6.63  funding $+4.51  vol 27% top 20
+            rebal 2026-12-18
+  CONTEXT   since 01 Oct $-16.72 (-3.34%) in 78.6d  normal -6.2% to +26.9%  bottom 15%: normal
+  CONTEXT   month 01 Dec $-27.90 (-5.46%) in 18.0d  normal -3.9% to +10.7%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   78d from 2026-10-01  base +3.12%  N2 +1.20%  N3 +5.76%  N2+N3 +0.58%  +K4 -2.70%
+            +GK* -4.48%  +K4+GK -2.98%  +GK+DD -3.17%  +GK+XA +1.39%
+  DATA      on time  prices 31s  funding booked  book today
+  SESSION   $+0.08 +0.02%
+  MONTH     book guard $27.90 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 99  52W 47L  net $-9.16  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+00:40:33 | 
+00:40:33 | ============================================================
+00:40:33 | 📊 POSITION SUMMARY (8-MIN UPDATE)
+00:40:33 | 💰 Equity: $483.28 marked (the Binance book, an experiment) = cash $489.91 + open $-6.63
+00:40:33 | 💵 Available: $420.03 after open P&L | Locked: $63.25
+00:40:33 | 📈 Session: $+0.08 (+0.0%)
+00:40:33 | 🎯 C510 Book (what trades): 11 positions, gross 0.64x, open $-6.63 | rule C2 N2+N3 + range vol (GK) | closed 99: 52W/47L $-9.16 | since 01 Oct -3.34% (normal)
+00:40:33 | ============================================================
+00:40:33 | ============================================================
+00:40:33 | 🔵 Book guard: $27.90 of $102.24 used this month on marked equity (27%, from $511.18) · realised today +0.00% [C497]
+00:40:33 | ============================================================
+00:40:33 | 
+ 
+  00:48  up 0h16m  daily book --------------------------------------------------------------------
+  PLAN      $1,084.07 of $1,000.00 ($+84.07)  after tax on net profit $1,057.84
+            Delta vs CoinDCX funding gap $1,084.07  paper
+  BELOW     experiments, not your money
+  EQUITY    $483.33  unreal $-6.58
+  OPEN      no intraday positions  book holds 11 (BOOK row)  free $420.08 after open P&L
+  DELTA     $486.12 (-2.78%)  11 held  fees $4.49  funding $+14.08
+            paper experiment: the book on Delta
+  XVENUE    $1,083.10 (+8.31%)  10 pairs  funding $+97.40  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $15.61, 73 days  3-day avg: ahead $0.33, 73 days
+            15 x 12%: ahead $33.63, 71 days  paper, vs your daily rule
+  BOOK      11 pos gross $308.86 (0.64x)  open $-6.58  funding $+4.51  vol 27% top 20
+            rebal 2026-12-18
+  CONTEXT   since 01 Oct $-16.67 (-3.33%) in 78.7d  normal -6.2% to +26.9%  bottom 15%: normal
+  CONTEXT   month 01 Dec $-27.85 (-5.45%) in 18.0d  normal -3.9% to +10.7%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   78d from 2026-10-01  base +3.12%  N2 +1.20%  N3 +5.76%  N2+N3 +0.58%  +K4 -2.70%
+            +GK* -4.48%  +K4+GK -2.98%  +GK+DD -3.17%  +GK+XA +1.39%
+  DATA      on time  prices 25s  funding booked  book today
+  SESSION   $+0.13 +0.03%
+  MONTH     book guard $27.85 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 99  52W 47L  net $-9.16  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+00:48:33 | 
+00:48:33 | ============================================================
+00:48:33 | 📊 POSITION SUMMARY (8-MIN UPDATE)
+00:48:33 | 💰 Equity: $483.33 marked (the Binance book, an experiment) = cash $489.91 + open $-6.58
+00:48:33 | 💵 Available: $420.08 after open P&L | Locked: $63.25
+00:48:33 | 📈 Session: $+0.13 (+0.0%)
+00:48:33 | 🎯 C510 Book (what trades): 11 positions, gross 0.64x, open $-6.58 | rule C2 N2+N3 + range vol (GK) | closed 99: 52W/47L $-9.16 | since 01 Oct -3.33% (normal)
+00:48:33 | ============================================================
+00:48:33 | ============================================================
+00:48:33 | 🔵 Book guard: $27.85 of $102.24 used this month on marked equity (27%, from $511.18) · realised today +0.00% [C497]
+00:48:33 | ============================================================
+00:48:33 | 
+ 
+  00:56  up 0h24m  daily book --------------------------------------------------------------------
+  PLAN      $1,083.60 of $1,000.00 ($+83.60)  after tax on net profit $1,057.52
+            Delta vs CoinDCX funding gap $1,083.60  paper
+  BELOW     experiments, not your money
+  EQUITY    $483.61  unreal $-6.30
+  OPEN      no intraday positions  book holds 11 (BOOK row)  free $420.36 after open P&L
+  DELTA     $486.50 (-2.70%)  11 held  fees $4.49  funding $+14.08
+            paper experiment: the book on Delta
+  XVENUE    $1,083.10 (+8.31%)  10 pairs  funding $+97.40  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $15.61, 73 days  3-day avg: ahead $0.33, 73 days
+            15 x 12%: ahead $33.63, 71 days  paper, vs your daily rule
+  BOOK      11 pos gross $308.66 (0.64x)  open $-6.30  funding $+4.51  vol 27% top 20
+            rebal 2026-12-18
+  CONTEXT   since 01 Oct $-16.39 (-3.28%) in 78.7d  normal -6.2% to +26.9%  bottom 15%: normal
+  CONTEXT   month 01 Dec $-27.57 (-5.39%) in 18.0d  normal -3.9% to +10.7%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   78d from 2026-10-01  base +3.12%  N2 +1.20%  N3 +5.76%  N2+N3 +0.58%  +K4 -2.70%
+            +GK* -4.48%  +K4+GK -2.98%  +GK+DD -3.17%  +GK+XA +1.39%
+  DATA      on time  prices 18s  funding booked  book today
+  SESSION   $+0.41 +0.08%
+  MONTH     book guard $27.57 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 99  52W 47L  net $-9.16  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+00:56:34 | 
+00:56:34 | ============================================================
+00:56:34 | 📊 POSITION SUMMARY (8-MIN UPDATE)
+00:56:34 | 💰 Equity: $483.61 marked (the Binance book, an experiment) = cash $489.91 + open $-6.30
+00:56:34 | 💵 Available: $420.36 after open P&L | Locked: $63.25
+00:56:34 | 📈 Session: $+0.41 (+0.1%)
+00:56:34 | 🎯 C510 Book (what trades): 11 positions, gross 0.64x, open $-6.30 | rule C2 N2+N3 + range vol (GK) | closed 99: 52W/47L $-9.16 | since 01 Oct -3.28% (normal)
+00:56:34 | ============================================================
+00:56:34 | ============================================================
+00:56:34 | 🔵 Book guard: $27.57 of $102.24 used this month on marked equity (27%, from $511.18) · realised today +0.00% [C497]
+00:56:34 | ============================================================
+00:56:34 | 
+ 
+  01:04  up 0h32m  daily book --------------------------------------------------------------------
+  PLAN      $1,083.79 of $1,000.00 ($+83.79)  after tax on net profit $1,057.65
+            Delta vs CoinDCX funding gap $1,083.79  paper
+  BELOW     experiments, not your money
+  EQUITY    $483.19  unreal $-6.72
+  OPEN      no intraday positions  book holds 11 (BOOK row)  free $419.94 after open P&L
+  DELTA     $486.02 (-2.80%)  11 held  fees $4.49  funding $+14.08
+            paper experiment: the book on Delta
+  XVENUE    $1,083.10 (+8.31%)  10 pairs  funding $+97.40  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $15.61, 73 days  3-day avg: ahead $0.33, 73 days
+            15 x 12%: ahead $33.63, 71 days  paper, vs your daily rule
+  BOOK      11 pos gross $308.97 (0.64x)  open $-6.72  funding $+4.51  vol 27% top 20
+            rebal 2026-12-18
+  CONTEXT   since 01 Oct $-16.81 (-3.36%) in 78.7d  normal -6.2% to +26.9%  bottom 15%: normal
+  CONTEXT   month 01 Dec $-27.99 (-5.48%) in 18.0d  normal -3.9% to +10.7%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   78d from 2026-10-01  base +3.12%  N2 +1.20%  N3 +5.76%  N2+N3 +0.58%  +K4 -2.70%
+            +GK* -4.48%  +K4+GK -2.98%  +GK+DD -3.17%  +GK+XA +1.39%
+  DATA      on time  prices 12s  funding booked  book today
+  SESSION   $-0.01 -0.00%  peak $483.61  dd 0.09%
+  MONTH     book guard $27.99 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 99  52W 47L  net $-9.16  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+01:04:34 | 
+01:04:34 | ============================================================
+01:04:34 | 📊 POSITION SUMMARY (8-MIN UPDATE)
+01:04:34 | 💰 Equity: $483.19 marked (the Binance book, an experiment) = cash $489.91 + open $-6.72
+01:04:34 | 💵 Available: $419.94 after open P&L | Locked: $63.25
+01:04:34 | 📈 Session: $-0.01 (-0.0%)
+01:04:34 | 🎯 C510 Book (what trades): 11 positions, gross 0.64x, open $-6.72 | rule C2 N2+N3 + range vol (GK) | closed 99: 52W/47L $-9.16 | since 01 Oct -3.36% (normal)
+01:04:34 | ============================================================
+01:04:34 | ============================================================
+01:04:34 | 🔵 Book guard: $27.99 of $102.24 used this month on marked equity (27%, from $511.18) · realised today +0.00% [C497]
+01:04:34 | ============================================================
+01:04:34 | 
+ 
+  01:12  up 0h40m  daily book --------------------------------------------------------------------
+  PLAN      $1,083.80 of $1,000.00 ($+83.80)  after tax on net profit $1,057.65
+            Delta vs CoinDCX funding gap $1,083.80  paper
+  BELOW     experiments, not your money
+  EQUITY    $483.21  unreal $-6.70
+  OPEN      no intraday positions  book holds 11 (BOOK row)  free $419.96 after open P&L
+  DELTA     $486.21 (-2.76%)  11 held  fees $4.49  funding $+14.08
+            paper experiment: the book on Delta
+  XVENUE    $1,083.10 (+8.31%)  10 pairs  funding $+97.40  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $15.61, 73 days  3-day avg: ahead $0.33, 73 days
+            15 x 12%: ahead $33.63, 71 days  paper, vs your daily rule
+  BOOK      11 pos gross $309.49 (0.64x)  open $-6.70  funding $+4.51  vol 27% top 20
+            rebal 2026-12-18
+  CONTEXT   since 01 Oct $-16.79 (-3.36%) in 78.7d  normal -6.2% to +26.9%  bottom 15%: normal
+  CONTEXT   month 01 Dec $-27.97 (-5.47%) in 18.1d  normal -3.9% to +10.7%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   78d from 2026-10-01  base +3.12%  N2 +1.20%  N3 +5.76%  N2+N3 +0.58%  +K4 -2.70%
+            +GK* -4.48%  +K4+GK -2.98%  +GK+DD -3.17%  +GK+XA +1.39%
+  DATA      on time  prices 5s  funding booked  book today
+  SESSION   $+0.01 +0.00%  peak $483.61  dd 0.08%
+  CURVE     ===+==
+  MONTH     book guard $27.97 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 99  52W 47L  net $-9.16  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+ 
+01:12:34 | 
+01:12:34 | ============================================================
+01:12:34 | 📊 POSITION SUMMARY (8-MIN UPDATE)
+01:12:34 | 💰 Equity: $483.21 marked (the Binance book, an experiment) = cash $489.91 + open $-6.70
+01:12:34 | 💵 Available: $419.96 after open P&L | Locked: $63.25
+01:12:34 | 📈 Session: $+0.01 (+0.0%)
+01:12:34 | 🎯 C510 Book (what trades): 11 positions, gross 0.64x, open $-6.70 | rule C2 N2+N3 + range vol (GK) | closed 99: 52W/47L $-9.16 | since 01 Oct -3.36% (normal)
+01:12:34 | ============================================================
+01:12:34 | ============================================================
+01:12:34 | 🔵 Book guard: $27.97 of $102.24 used this month on marked equity (27%, from $511.18) · realised today +0.00% [C497]
+01:12:34 | ============================================================
+01:12:34 | 
