@@ -1,0 +1,28 @@
+{
+ "made": "19 Dec 2026 06:00 IST",
+ "source": "omega C556: each exchange's own records, read with the read-only client (C540's read list)",
+ "ty": "2026-27",
+ "through": "now",
+ "Delta": {
+  "realised": 0.0,
+  "funding": 0.0,
+  "fees": 0.0,
+  "deposits": 0.0,
+  "withdrawals": 0.0,
+  "balance_ye": null,
+  "n": 0,
+  "complete": true,
+  "unit": "dollars x Rs 85"
+ },
+ "CoinDCX": {
+  "realised": 0.0,
+  "funding": 0.0,
+  "fees": 0.0,
+  "deposits": null,
+  "withdrawals": null,
+  "balance_ye": null,
+  "n": 0,
+  "complete": true,
+  "unit": "rupees (amount and fee_amount x price_in_inr, as C551)"
+ }
+}
