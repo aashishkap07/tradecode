@@ -246,6 +246,12 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     stops, "a quarter of its half", "each bet has its own margin ... no other bet is touched"; the old sentence kept as
     the `else` fallback. `omega_c557_test.py` 18 checks (brute-force liq +411.95% vs +411.90%; node --check of the page;
     the sentence run in node); `omega_c547_test.py` adapted on purpose in 1 place (the log sentence). Battery (history-complete copy): 74/74 pass.
+  - **On the server (logs branch):** C557 installed 19 Dec 00:32 IST; its log line live -- 19 Dec "Delta +507% (BEAT),
+    CoinDCX +178% (NMR; CoinDCX closes it itself at +167%)", 20 Dec +512% / +174% (+163%): on CoinDCX the isolated
+    leg's own close comes before its stop, as Round 26 modelled. Dry vs paper 0/0 on 19 and 20 Dec, clean days 3
+    (restarts keep the count). Restart 20 Dec 13:31 (C557, clean boot). **C555 phone alerts ON 20 Dec 14:06:22**
+    (the operator's bot "OMEGA alerts"; test message received); no token-shaped text anywhere on the logs branch.
+    Still off: data/heartbeat.json (the doorbell).
 - **B3 DONE: C554 + C555 + C556 (15-18 Dec 2026; report `reports/2026-12-15_b3_dry_run.md`; pre-registered first:
   `reports/2026-12-15_b3_preregistration.md`, 4988a41c). C554 + C555 pushed 17 Dec (86ba91e; the session had stopped
   at its usage limit 15 Dec 05:05 UTC, the operator asked to pick it up); C556 18 Dec.** Routine
