@@ -67,8 +67,9 @@ gone = ('c489', 'c490', 'c501s', 'c501v', 'c501k', 'c521b')
 ok("the six are not active", not any(made[a].active() for a in gone), str({a: made[a].active() for a in gone}))
 ok("kept: the plan, the book on Delta India and the rule tournament", made['c524x'].active() and made['c521d'].active()
    and made['c510t'].active())
-ok("kept: the plan's three test copies (dx stays retired since C542)",
-   {t.key for t in bot.c538 if t.active()} == {'f8', 'w3', 'b15'})
+# C558 (adapted on purpose): the fourth active copy is 'pg', the plain gap beside the plan's gap after GST
+ok("kept: the plan's test copies (dx stays retired since C542; C558 adds 'pg')",
+   {t.key for t in bot.c538 if t.active()} == {'f8', 'w3', 'b15', 'pg'})
 ok("the switch keeps history: the carry ledger still holds its saved $498.10",
    abs(float(made['c490'].eq) - 498.10) < 1e-9 and made['c490'].last_run == '2026-10-23')
 before = (made['c490'].eq, made['c490'].last_run)

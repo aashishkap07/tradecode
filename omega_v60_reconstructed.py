@@ -2401,7 +2401,7 @@ _c467_cfg_ref = [None]
 # C471 and C472, so the operator's dashboard said C469 while running C471 --
 # and the one question they could not answer by looking was "did my pull
 # actually land?". A version string that does not move is worse than none.
-_OMEGA_VERSION = 'C557'
+_OMEGA_VERSION = 'C558'
 
 _c462_report = _C462Report(_C462_REPORT_PATH)
 # atexit is LIFO, so registering AFTER _c52_flush makes the summary print
@@ -3221,6 +3221,9 @@ class Config:
         self.C556_TAX_DAILY = True              # C556: the tax statement after each daily run, into data/tax/ ONLY
         self.C556_XREC = True                   # C556: the reconcile step: each exchange's own records, read-only, daily
         self.C556_XREC_PAGES = 300              # C556: at most this many pages (100 records each) an exchange a read
+        self.C558_GST_GAP = True                # C558 (Round 28's G; the operator's yes, 20 Dec 2026): the plan judges each coin's
+                                                # 7-day gap AFTER the 18% GST on rent paid (C532_FUNDING_GST, each leg, each day);
+                                                # False: the plain gap, as before. The plain gap keeps running as a copy (c538_pg)
         self.C530_PENDLE_EQUITY = 100.0         # C530: at most $100
         self.C530_PENDLE_RUN_UTC = (0, 40)      # C530: once a day, after cross-venue (00:30); marked every 6 h
         self.C530_PENDLE_TAX = 0.312            # C530: a VDA -- 30% + 4% cess on the gain, a loss offsets nothing
@@ -23624,6 +23627,27 @@ def _c524_signal(fD, fB, days):
     return sum(fD[d] - fB[d] for d in days) / len(days) * 365.0
 
 
+def _c558_net(dD, dB, gst):
+    """C558 (Round 28's G, research/r28_round28.py `_s7g`): the gap counted after GST, from two equal lists of daily
+    funding (Delta's, the second venue's; as paid by a long). The pair faces the way the plain gap points (s); each day
+    each leg's funding is counted as received, or as paid x (1 + gst); the mean, annualised, with that sign; below zero it
+    counts as zero (the pair then closes). With gst 0 it equals the plain gap exactly."""
+    raw = sum(dD) - sum(dB)
+    s = (raw > 0) - (raw < 0)
+    if s == 0:
+        return 0.0
+    g = (lambda x: x * (1.0 + gst) if x < 0 else x)
+    net = sum(g(s * a) + g(-s * b) for a, b in zip(dD, dB)) / len(dD) * 365.0
+    return s * max(net, 0.0)
+
+
+def _c558_signal(fD, fB, days, gst):
+    """C558: _c524_signal's days and gaps, counted after GST (_c558_net); None when the plain gap is None"""
+    if not days or any(d not in fD or d not in fB for d in days):
+        return None
+    return _c558_net([fD[d] for d in days], [fB[d] for d in days], gst)
+
+
 _C532_PI42_INFO = 'https://api.pi42.com/v1/exchange/exchangeInfo'
 
 
@@ -24534,7 +24558,18 @@ class C524CrossVenue(_C501Store):
 
     def _signals(self, got, coins, today):
         days = [today // 1000 - k * 86400 for k in range(7, 0, -1)]                 # the 7 completed days
+        if self._c558_on():                                                          # C558: the gap after GST
+            g = self._c558_gst()
+            return {c: _c558_signal(got[c][0], got[c][1], days, g) for c in coins}
         return {c: _c524_signal(got[c][0], got[c][1], days) for c in coins}
+
+    def _c558_on(self):
+        """C558: this ledger judges the gap after GST (the plan since 20 Dec 2026; the copy c538_pg does not)"""
+        return bool(getattr(self.cfg, 'C558_GST_GAP', True))
+
+    def _c558_gst(self):
+        """C558: the GST on rent paid, as the books charge it (fgst): C532_FUNDING_GST on the rupee venues, else none"""
+        return float(getattr(self.cfg, 'C532_FUNDING_GST', 0.18)) if self.on_pi42() else 0.0
 
     def _inputs(self, today, now_ms=None):
         """the coins, their funding records, both venues' marks and whether Pi42's list loaded"""
@@ -24641,7 +24676,7 @@ class C524CrossVenue(_C501Store):
                 else:
                     gaps.append(f"{c} ({p['gap']} of 3)")
             elif abs(s) < 0.10:
-                why = 'spread under 10%/yr'
+                why = ('gap after GST' if self._c558_on() else 'spread') + ' under 10%/yr'     # C558
             elif (1 if s > 0 else -1) != p['side']:
                 why = 'spread changed sign'
             if why:
@@ -24751,7 +24786,8 @@ class C524CrossVenue(_C501Store):
             inf = self.info
             logger.info(f"   \U0001f500 C524 cross-venue (paper, Delta vs {self.v2()}) {self.last_run}: day {pnl:+.2f} -> "
                         f"${self.eq:.2f} ({100 * (self.eq / (self.start_equity or 1) - 1):+.2f}%) | {len(self.pairs)} pairs, "
-                        f"{inf.get('wide', 0)} of {inf.get('scored', 0)} coins with a 7-day spread >= 20%/yr"
+                        f"{inf.get('wide', 0)} of {inf.get('scored', 0)} coins with a 7-day "
+                        f"{'gap after GST' if self._c558_on() else 'spread'} >= 20%/yr"
                         + (f" ({inf.get('wide_on', 0)} on {self.v2()})" if self.on_pi42() else '')
                         + (f" | {self.v2()}'s list did not load: no new pairs today" if inf.get('pi42_missing') else '')
                         + ""
@@ -25060,6 +25096,7 @@ class C524CrossVenue(_C501Store):
                         price_pnl=round(self.price_pnl, 4), trades=self.trades, closed=self.closed[-5:],
                         last_run=self.last_run, next_run_utc=f"{h:02d}:{m:02d}", info=self.info,
                         same_max=self.same_cap(),                                                     # C546
+                        gst_gap=self._c558_on(),                                                      # C558
                         jump=self.jump_risk(),                                                        # C547
                         months=self._months_safe(),                                                   # C553
                         tax=self._c556_tax_safe(),                                                    # C556
@@ -25097,7 +25134,7 @@ class C524CrossVenue(_C501Store):
             return None
 
 
-def _c538_signal(d_recs, b_recs, iv_s, cut_s, win, grid_s=None):
+def _c538_signal(d_recs, b_recs, iv_s, cut_s, win, grid_s=None, gst=None):
     """C538: the trailing `win`-day mean of (Delta - Binance) funding up to `cut_s`, annualised,
     as paid by a long. Settlements in [cut - win days, cut); each venue must have at least one
     in every 24 hours of it -- the daily rule's "every one of those days", with the days ending
@@ -25117,6 +25154,8 @@ def _c538_signal(d_recs, b_recs, iv_s, cut_s, win, grid_s=None):
             hb[k] = True
     if not (all(hd) and all(hb)):
         return None
+    if gst is not None:                                                         # C558: the gap after GST
+        return _c558_net(sd, sb, gst)
     return (sum(sd) - sum(sb)) / win * 365.0
 
 
@@ -25181,6 +25220,13 @@ class C538TestRule(C524CrossVenue):
         'b15': dict(name='15 pairs of 12%', short='15 x 12%', win=7, hours=(0,), pairs=15, size=0.12,
                     plain='holds up to 15 pairs at 12% a leg instead of 10 pairs at 10%',
                     month=21.82, ahead=85),
+        # C558 (Round 28, research/r28_round28.txt; the operator switched the plan to G on 20 Dec 2026): the plan's rule
+        # until then -- the plain 7-day gap, without counting the 18% GST on rent paid. In the real accounts at normal
+        # costs (60 coins, 2024-10 .. 2026-11; research/r28_diag) it was $4.41 a month behind G before tax, ahead in 10
+        # of 26 months.
+        'pg': dict(name='Without the GST count', short='plain gap', win=7, hours=(0,), plain_gap=True,
+                   plain='judges each gap without counting the 18% GST on rent paid (your rule until 20 Dec)',
+                   month=-4.41, ahead=38),
     }
 
     def __init__(self, bot, key):
@@ -25232,6 +25278,8 @@ class C538TestRule(C524CrossVenue):
             return False                                     # C541: a copy of the Pi42 plan, so only while it is on Pi42
         if self.key == 'b15' and not bool(getattr(self.cfg, 'C542_B15_TEST', True)):
             return False
+        if self.key == 'pg' and not bool(getattr(self.cfg, 'C558_GST_GAP', True)):
+            return False                                     # C558: the plain gap is a copy only while the plan counts GST
         return bool(getattr(self.cfg, 'C538_TESTS', True)) and m is not None and m.active()
 
     def n_pairs(self):
@@ -25277,8 +25325,14 @@ class C538TestRule(C524CrossVenue):
         return self._slot(now_ms)
 
     def _signals(self, got, coins, today):
+        g = self._c558_gst() if self._c558_on() else None                          # C558: as the plan, unless 'pg'
         return {c: (_c538_signal(got[c][2], got[c][3], self.prods[c]['iv'], today // 1000, self.WIN,
-                                 self.prods[c].get('grid')) if c in self.prods else None) for c in coins}
+                                 self.prods[c].get('grid'), g) if c in self.prods else None) for c in coins}
+
+    def _c558_on(self):
+        """C558: the copies judge the gap after GST like the plan, so each still differs in ONE thing; 'pg' is the
+        plan's rule before 20 Dec 2026 (the plain gap)"""
+        return super()._c558_on() and not self.RULES[self.key].get('plain_gap')
 
     def _inputs(self, today, now_ms=None):
         m = self.main
@@ -28455,7 +28509,7 @@ class TradingBot:
         self.c521b = C521Bfusd(self)            # C521: BFUSD on the whole futures wallet (paper)
         self.c521d = C521Delta(self)            # C521: the same plan on Delta Exchange India (paper)
         self.c524x = C524CrossVenue(self)       # C524: Delta vs Binance/Pi42 (C532) funding spread, both legs (paper)
-        self.c538 = [C538TestRule(self, k) for k in ('f8', 'w3', 'dx', 'b15')]   # C538: two test rules beside it (paper); C541: CoinDCX; C542: 15 x 12%
+        self.c538 = [C538TestRule(self, k) for k in ('f8', 'w3', 'dx', 'b15', 'pg')]   # C538: two test rules beside it (paper); C541: CoinDCX; C542: 15 x 12%
         self.c540 = C540ReadOnly(self)           # C540 (B1): the real accounts, read-only, when keys exist
         self.c550 = C550OrderPath(self)          # C550 (B2): the plan's orders on both exchanges -- DRY (sends none)
         self.c555 = C555Alerts(self)             # C555 (B3): the alert lines to the phone; the dead-man's switch
@@ -48423,7 +48477,7 @@ async function pull(){
           (xv.pi42?v2+'\'s '+xv.pi42+' coins only':'<span class="warn">'+v2+'\'s coin list not loaded yet (tried every 10 min; without it nothing new opens)</span>')+' \u00b7 its fee '+
           (100*xv.v2_fee).toFixed(2)+'% + GST \u00b7 '+Math.round(100*(xv.funding_gst||0))+'% GST on funding paid</span>':'')+'</div>'+
           '<div class="s muted">the same coin long on the venue where longs pay less funding, short on the other: prices cancel, the funding difference is collected · '+
-          'enter at a 7-day spread of 20%/yr, out under 10% · 10 pairs, 10% a leg · marked, funded and traded once a day at '+xv.next_run_utc+' UTC (a new pair shows only its costs until then) · paper account of '+money(xv.start_equity)+' — never touches money · last '+(xv.last_run||'—')+'</div>';
+          'enter at a 7-day '+(xv.gst_gap?'gap after GST on rent paid':'spread')+' of 20%/yr, out under 10% · 10 pairs, 10% a leg · marked, funded and traded once a day at '+xv.next_run_utc+' UTC (a new pair shows only its costs until then) · paper account of '+money(xv.start_equity)+' — never touches money · last '+(xv.last_run||'—')+'</div>';
         var xp=xv.pending||null, xby=(xp&&xp.by)||{};   /* C529: what has settled since the daily run, so "+$0.00" no longer stands alone */
         xh+='<div style="margin:4px 0"><b>'+money(xv.eq)+'</b> <span class="'+cls(xv.pnl)+'">'+sgn(xv.pnl)+' ('+(xv.pct>=0?'+':'')+Number(xv.pct).toFixed(2)+'%)</span>'+
           ' <span class="muted">· '+xv.n+' pairs · funding '+sgn(xv.funding)+' booked'+(xp?', <span class="'+cls(xp.total)+'">'+sgn(xp.total)+'</span> settled since (booked at the next run)':'')+' · prices '+sgn(xv.price_pnl)+' · fees '+money(xv.fees)+
@@ -48736,7 +48790,8 @@ function renderSimple(d){
       '<div class="s muted">fees paid '+money(xv.fees)+(xv.transfer_fees?', plus '+money(xv.transfer_fees)+' for moving money':'')+
       ' · price moves '+sgn(xv.price_pnl)+' (small, because each pair’s two bets cancel)</div>'+
       '<div class="s muted">\u2193 down = a bet that the price falls, \u2191 up = a bet that it rises; each bet is about $'+Math.round(Number((pr[0]||{}).notional)||0)+
-      '. Rent includes what has settled since the last daily run. A new pair shows its rent from its first settlement.</div>';
+      '. Rent includes what has settled since the last daily run. A new pair shows its rent from its first settlement.'+
+      (xv.gst_gap?' gap/yr = the 7-day rent gap after the 18% GST on rent paid (C558).':'')+'</div>';
     q('s-pairs').innerHTML=h;
   }else{q('s-pairs').innerHTML='<span class="muted">no pairs open yet</span>'}
   var nx=xv.next_run_utc||'00:30',xi=xv.info||{},last='';
@@ -48888,6 +48943,10 @@ function renderTests(d,xv){
     (f8?'checking every 8 hours came out ahead by about '+m2(f8.month)+' a month (ahead in '+Math.round(f8.ahead/10)+' months out of 10)':'')+
     (f8&&w3?'; ':'')+(w3?'the 3-day average by about '+m2(w3.month)+' a month, in '+Math.round(w3.ahead/10)+' months out of 10, with big swings':'')+
     '. The December check (4 Dec 2026) found that neither beats yours by enough, so your rule stays; both keep running here.</div>';   /* C552 */
+  var pg=T.filter(function(t){return t.key==='pg'})[0];   /* C558 */
+  if(pg)h+='<div class="s muted">Without the GST count: your rule as it was until 20 Dec. When a bet pays rent, 18% GST is paid on top; '+
+    'since 20 Dec your rule counts that when it picks coins (Round 28). In 26 months of past data, at normal costs, the old way came out '+
+    'behind by about '+m2(-pg.month)+' a month before tax, and ahead in only '+Math.round(pg.ahead/10)+' months out of 10, so a single month means little.</div>';
   var b15=T.filter(function(t){return t.key==='b15'})[0];   /* C542 */
   if(b15)h+='<div class="s muted">15 pairs of 12%: the research\u2019s best setting with CoinDCX \u2014 in 26 months of past data (to November 2026) about '+m2(b15.month)+
     ' a month more than yours before tax (ahead in '+Math.round(b15.ahead/10)+' months out of 10). It is not your plan: more and bigger bets mean one coin '+

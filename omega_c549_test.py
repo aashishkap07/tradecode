@@ -142,6 +142,8 @@ cfg = om.Config(); cfg.PAPER_MODE = True; cfg.VENUE = 'binance'; om._c467_cfg_re
 for _k, _v in om._C516_VENUE_DEFAULTS['binance'].items():
     setattr(cfg, _k, _v)
 cfg.C524_XVENUE_EQUITY = 1000.0
+cfg.C558_GST_GAP = False    # C558 (adapted on purpose): this section checks C549's hourly booking on a HELD pair; on the
+                            # gap after GST the run closes BMT (in the squeeze its shorts paid on both exchanges)
 PX = {'BMT': 0.02346838, 'GAPC': 1.0, 'SHUTC': 1.0}
 MISS = set()
 

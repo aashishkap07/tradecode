@@ -215,6 +215,33 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **C558: THE PLAN ON G, THE GAP AFTER GST (20 Dec 2026; the operator: "yes switch now"; report
+  `reports/2026-12-18_round28_refill_and_gst.md` section 11).** `_OMEGA_VERSION = 'C558'`.
+  - **Config** `C558_GST_GAP = True` (False: the plain gap, exactly as before). The GST is the books' own:
+    `C524CrossVenue._c558_gst()` = `C532_FUNDING_GST` (0.18) on the rupee venues (`on_pi42()`, CoinDCX), else 0 -- the
+    same rule as `fgst`, which already books GST on funding PAID on both legs.
+  - **Rule:** `_c558_net(dD, dB, gst)` (s = the plain gap's sign; each day g(s*D) + g(-s*B), g(x) = x*(1+gst) if x < 0;
+    mean x 365; s * max(net, 0)) and `_c558_signal(fD, fB, days, gst)` (None as `_c524_signal`). Equals research
+    `_s7g` exactly (difference 0.0 on 306 coin-weeks); with gst 0 equals `_c524_signal` exactly (300 random weeks).
+    `C524CrossVenue._signals` uses it when `_c558_on()`; `_c538_signal(..., gst=None)` gives the same for the copies
+    (midnight, 7 days). The exit reason reads "gap after GST under 10%/yr" (nothing parses it).
+  - **The practice order path (C550) needs no change:** it has no signal; it copies the paper's book.
+  - **Copies:** f8 / w3 / dx / b15 follow the plan's G (each still differs in ONE thing). New **'pg' "Without the GST
+    count"** (`C538TestRule.RULES['pg']`, `plain_gap=True`, `_c558_on()` False; active only while C558_GST_GAP is on;
+    `c538_pg.json`; history at normal costs -$4.41 a month before tax, ahead in 10 of 26 months -> month=-4.41,
+    ahead=38). It starts as a copy of the plan's ledger as of its last run (20 Dec 06:00), so both branch from the same
+    book at the 21 Dec 06:00 run. `deploy/omega-logpush.sh` copies `c538_pg.json` (re-copy the script).
+  - **Words:** the daily log "N of M coins with a 7-day gap after GST >= 20%/yr"; `status()['gst_gap']`; the page's
+    rule text "gap after GST on rent paid", the pairs' legend "gap/yr = the 7-day rent gap after the 18% GST on rent
+    paid (C558)", the copies card's 'pg' note.
+  - **Preview on the real book (20 Dec run; Delta's own records, CoinDCX's side backed out of the stored plain gap;
+    7-day means, so approximate):** all 10 pairs stay above 10%: MEME +160% -> ~+78% (its Delta leg pays ~460%/yr), NOT
+    -74% -> ~-13% (its CoinDCX leg pays ~342%/yr; near the exit line), STRK -41% -> ~-28%; the rest change little.
+  - **Tests:** `omega_c558_test.py` 28 checks (the rule, the plan, the copies, the page with node). Battery
+    (history-complete copy): **75/75** after 4 older tests were adapted on purpose: C538 (RISE's entry gap after GST
+    30.88%/yr, plain 32.85%; the gaps' words), C542 and C548 (the copies list has 'pg'), C549 (section 4 runs with C558
+    off: it checks C549's hourly booking on a HELD pair; on G that run closes BMT, "gap after GST under 10%/yr" --
+    verified: its shorts paid on both exchanges in the October squeeze).
 - **ROUND 28 + C557 (18 Dec 2026 evening; report `reports/2026-12-18_round28_refill_and_gst.md`; pre-registered
   first: `research/r28_preregistration.md`, 281c3fbd).** The operator: "re analyse everything down to the bit logically
   and rationally to maximise profits" (5 screenshots; "Telegram is fine").

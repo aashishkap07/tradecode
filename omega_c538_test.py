@@ -152,7 +152,8 @@ for f in glob.glob(os.path.join(BASE, 'c5*.json')):
 x = om.C524CrossVenue(xb); x.reset(); xb.c524x = x
 NOW[0] = (D0 + 30 * 60000) / 1000
 x.run(now_ms=D0 + 30 * 60000); x.save()
-ok("the daily rule at 06:00 IST (00:30 UTC): HOT and FADE (7-day gaps 208% and 27%/yr); RISE's 8%/yr is too small",
+# C558 (adapted on purpose, words only): the gaps are now counted after GST (Pi42's long leg pays 0.01% every 8 h, x 1.18)
+ok("the daily rule at 06:00 IST (00:30 UTC): HOT and FADE (7-day gaps after GST 206% and 25%/yr); RISE's 6%/yr is too small",
    set(x.pairs) == {'HOT', 'FADE'}, str({c: round(p['s_entry'], 3) for c, p in x.pairs.items()}))
 ok("  and it keeps its records and prices for the tests (cut = midnight)", x._got and x._got['cut'] == D0)
 xb.c538 = [om.C538TestRule(xb, 'f8'), om.C538TestRule(xb, 'w3')]
@@ -199,14 +200,15 @@ F8.tick(); W3.tick()
 ok("  then both run on the daily rule's own records and prices: no request to either exchange",
    CALLS == c1 and F8.last_slot == D0 + DAY and W3.last_slot == D0 + DAY, f"{CALLS} vs {c1}")
 ok("  and the shared records are freed once both have them", x._got is None)
-ok("the daily rule keeps HOT and FADE (FADE's 7-day gap 17%/yr, above the 10% exit)", set(x.pairs) == {'HOT', 'FADE'})
+ok("the daily rule keeps HOT and FADE (FADE's 7-day gap after GST 15%/yr, above the 10% exit)", set(x.pairs) == {'HOT', 'FADE'})
 ok("the 8-hour test made no different decision, so after three bookings it equals the daily ledger to the cent",
    set(F8.pairs) == set(x.pairs) and abs(F8.eq - x.eq) < 1e-9 and abs(F8.funding - x.funding) < 1e-9,
    f"{F8.eq:.6f} vs {x.eq:.6f}")
 cb, cd = x.cost_b(), om._C524_COST_D
-ok("the 3-day test sees FADE's last 3 days (no rent: -11%/yr, the gap changed side) and swaps it for RISE (+33%/yr)",
+# C558 (adapted on purpose): RISE's entry gap is counted after GST: 43.8% - 1.18 x 10.95% = 30.88%/yr (plain 32.85%)
+ok("the 3-day test sees FADE's last 3 days (no rent: -11%/yr, the gap changed side) and swaps it for RISE (+31%/yr after GST)",
    set(W3.pairs) == {'HOT', 'RISE'} and W3.closed and W3.closed[-1]['coin'] == 'FADE'
-   and W3.closed[-1]['why'] == 'spread changed sign' and abs(W3.pairs['RISE']['s_entry'] - 0.3285) < 1e-3,
+   and W3.closed[-1]['why'] == 'spread changed sign' and abs(W3.pairs['RISE']['s_entry'] - 0.30879) < 1e-3,
    str(W3.closed[-1:]))
 me, mm = W3.score()
 ok("  its score = the daily rule's minus exactly the swap's fees: 2 x $50 x (0.138% + 0.079%)",

@@ -235,3 +235,64 @@ reply. Check the firewall service is active before and after.
 - **The tax estimate for a full year at $1,500 is lower now.** At real costs the plan's profit before tax is about
   +3.0% a month, about ₹46,000 a year. The tax at 31.2% is about ₹14,400 (about ₹16,500 with G). The go/no-go will
   re-state this on the latest figures.
+
+## 11. C558: the plan switched to G (20 Dec 2026)
+
+The operator, 20 Dec: "yes switch now".
+
+**What changed:**
+- **The paper plan** judges each coin's 7-day gap after the 18% GST on rent paid. That decides which coins it opens,
+  which it keeps, how it ranks them and how it counts the 6-of-10 cap.
+- **The GST rate is the books' own** (`C532_FUNDING_GST`, on both legs on CoinDCX's rupee futures). The paper already
+  charges that GST on funding paid.
+- **The practice order path (C550)** has no rule of its own: it copies the paper's book. So it follows G with no change.
+- **Your old rule runs beside it** as the copy "Without the GST count".
+  - It starts from your book as of the 20 Dec 06:00 run, so both branch from the same point at the 21 Dec run.
+  - History expects it to trail by about $4.41 a month before tax on $1,000 at normal costs. But it was ahead in 10
+    of 26 months, so a single month means little.
+- **The other three copies** (every 8 hours, the 3-day average, 15 × 12%) count GST too. Each still differs from your
+  rule in one thing only.
+- **The words:**
+  - the daily log reads "coins with a 7-day gap after GST >= 20%/yr";
+  - a closed pair reads "gap after GST under 10%/yr";
+  - the page's rule and legend say "gap after GST", and its copies card explains the new copy.
+
+**Checks:**
+- **`omega_c558_test.py`, 28 checks:**
+  - the bot's rule equals the research's exactly (difference 0.0 on 306 coin-weeks);
+  - with GST set to 0 it equals the old gap exactly (300 random weeks);
+  - a coin that clears 20% only when GST is ignored is not opened, and a held one closes; a pair whose legs are both
+    paid is unchanged;
+  - the copies, the page's JavaScript (node) and the log push all check out.
+- **The full battery: 75 of 75 pass.** Four older tests were adapted on purpose:
+  - C538: a gap is now counted after GST;
+  - C542 and C548: the list of copies now includes the new one;
+  - C549: it checks the hourly rent booking on a held pair, so it runs on the plain gap. On G, the bot would close
+    that pair (BMT, October's squeeze, when shorts paid on both exchanges). I checked that it does.
+
+**A preview on your real book.** I used the 20 Dec run and Delta's own records; CoinDCX's side is backed out of the
+stored plain gap, using 7-day averages, so this is approximate:
+
+| pair | plain gap | Delta leg | CoinDCX leg | after GST |
+|---|---|---|---|---|
+| MEME | +160% | −460% (pays) | +620% | **~+78%** |
+| BEAT | +123% | +147% | −24% (pays) | ~+119% |
+| JCT | +115% | +154% | −38% (pays) | ~+108% |
+| DEEP | −87% | +90% | −4% | ~−86% |
+| KAITO | +85% | +96% | −10% | ~+83% |
+| NOT | −74% | +416% | −342% (pays) | **~−13%** |
+| NMR | −73% | +100% | −27% | ~−68% |
+| ARIA | +55% | +81% | −26% | ~+50% |
+| STRK | −41% | +109% | −68% | ~−28% |
+| AIN | +36% | +60% | −24% | ~+32% |
+
+The leg columns show the rent each bet earns in a year; a negative figure means that bet pays.
+
+**What to expect tomorrow:**
+- No pair is likely to close at 06:00.
+- NOT sits close to the 10% line. A large share of its rent is paid on one side and received on the other, the
+  crowded pattern G avoids. NOT touched +111% within the day on 18 Dec.
+- When a slot opens, the next coin is chosen by the gap after GST.
+
+**Install:** the same commands as C557, plus re-copying the log push (it now carries the new copy's file). Not between
+05:30 and 06:30 IST.

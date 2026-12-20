@@ -135,8 +135,9 @@ cfg.C542_B15_TEST = True
 s15 = B15.test_status()
 ok("  history's expectation travels with it: +$21.82 a month before tax, ahead in 22 of 26 months (C552: the December 2026 re-run)", not off
    and s15['month'] == 21.82 and s15['ahead'] == 85 and s15['short'] == '15 x 12%')
-ok("the bot runs four copies; the logs push carries the new file",
-   "for k in ('f8', 'w3', 'dx', 'b15')]" in SRC and 'c538_b15.json' in open(os.path.join(REPO, 'deploy', 'omega-logpush.sh')).read())
+# C558 (adapted on purpose): a fifth copy, 'pg' (the plain gap), joins the list
+ok("the bot runs its copies, b15 among them (C558 adds 'pg'); the logs push carries the new file",
+   "for k in ('f8', 'w3', 'dx', 'b15', 'pg')]" in SRC and 'c538_b15.json' in open(os.path.join(REPO, 'deploy', 'omega-logpush.sh')).read())
 
 # the 15 x 12% copy really holds up to 15 pairs at 12% -- a run on fake data
 D0 = (int(time.time() * 1000) // DAY - 3) * DAY
