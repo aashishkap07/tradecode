@@ -7984,3 +7984,40 @@
   FEES      book $0.02  4 taker fills this run  0.050% of $33.90 traded
   ------------------------------------------------------------------------------------------------
 
+
+
+  13:22  up 36h50m  daily book -------------------------------------------------------------------
+  PLAN      $1,084.29 of $1,000.00 ($+84.29)  after tax on net profit $1,057.99
+            Delta vs CoinDCX funding gap $1,084.29  paper
+  BELOW     experiments, not your money
+  EQUITY    $487.64  unreal $-3.94
+  OPEN      no intraday positions  book holds 10 (BOOK row)  free $423.63 after open P&L
+  DELTA     $488.29 (-2.34%)  10 held  fees $4.50  funding $+17.39
+            paper experiment: the book on Delta
+  XVENUE    $1,084.84 (+8.48%)  10 pairs  funding $+98.96  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.86, 75 days  3-day avg: behind $0.21, 75 days
+            15 x 12%: ahead $36.83, 73 days  paper, vs your daily rule
+  BOOK      10 pos gross $319.70 (0.66x)  open $-3.94  funding $+6.11  vol 27% top 20
+            rebal 2026-12-20
+  CONTEXT   since 01 Oct $-12.36 (-2.47%) in 80.2d  normal -6.2% to +27.1%  bottom 16%: normal
+  CONTEXT   month 01 Dec $-23.54 (-4.61%) in 19.6d  normal -4.0% to +11.3%  bottom 9%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   80d from 2026-10-01  base +4.38%  N2 +2.52%  N3 +6.95%  N2+N3 +1.83%  +K4 -2.07%
+            +GK* -3.55%  +K4+GK -2.55%  +GK+DD -2.31%  +GK+XA +2.04%
+  DATA      on time  prices 16s  funding booked  book today
+  SESSION   $+4.44 +0.92%  peak $491.75  dd 0.84%
+  CURVE     ================+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++==+
+  MONTH     book guard $23.54 of $102.24 used  on marked equity  from $511.18  dial 20%
+            ######....................
+  RECORD    book closed 101  53W 48L  net $-7.83  fees and funding in
+  FEES      book $0.02  4 taker fills this run  0.050% of $33.90 traded
+  ------------------------------------------------------------------------------------------------
+
+
+  SESSION SUMMARY --------------------------------------------------------------------------------
+  RAN       36h57m  daily book  4 book fills this run  book closed 101 in all
+  P&L       $+4.43 (+0.92%)  $483.21 > $487.64  maxDD 1.11%
+  CURVE     .....__....__-==+++***++**#@#@##@###@#*######@##@@@@@@@###***###@#####*#@@#**+**#*+==+
+  COST      book fees $0.02  4 taker fills  0.050% of $33.90 traded
+  ------------------------------------------------------------------------------------------------
+
