@@ -1140,3 +1140,40 @@
   FEES      no fills yet this run (the book trades at 00:05 UTC)
   ------------------------------------------------------------------------------------------------
 
+
+
+  20:17  up 5h20m  daily book --------------------------------------------------------------------
+  PLAN      $1,084.91 of $1,000.00 ($+84.91)  after tax on net profit $1,058.42
+            Delta vs CoinDCX funding gap $1,084.91  paper
+  BELOW     experiments, not your money
+  EQUITY    $481.81  unreal $-10.43
+  OPEN      no intraday positions  book holds 10 (BOOK row)  free $417.80 after open P&L
+  DELTA     $477.69 (-4.46%)  10 held  fees $4.50  funding $+18.59
+            paper experiment: the book on Delta
+  XVENUE    $1,084.84 (+8.48%)  10 pairs  funding $+98.96  fees $11.55  paper, Delta vs CoinDCX
+  TESTS     every 8 h: behind $14.86, 75 days  3-day avg: behind $0.21, 75 days
+            15 x 12%: ahead $36.83, 73 days  paper, vs your daily rule
+  BOOK      10 pos gross $313.59 (0.65x)  open $-10.43  funding $+6.78  vol 27% top 20
+            rebal 2026-12-20
+  CONTEXT   since 01 Oct $-18.19 (-3.64%) in 80.5d  normal -6.1% to +27.1%  bottom 14%: normal
+  CONTEXT   month 01 Dec $-29.37 (-5.75%) in 19.9d  normal -4.1% to +11.4%  bottom 6%: uncommon
+  RULE      C2 N2+N3 + range vol (GK)  forward test (paper)
+  TOURNEY   80d from 2026-10-01  base +4.38%  N2 +2.52%  N3 +6.95%  N2+N3 +1.83%  +K4 -2.07%
+            +GK* -3.55%  +K4+GK -2.55%  +GK+DD -2.31%  +GK+XA +2.04%
+  DATA      on time  prices 14s  funding booked  book today
+  SESSION   $-4.49 -0.92%  peak $486.30  dd 0.92%
+  CURVE     +++++++++++++++==========================
+  MONTH     book guard $29.37 of $102.24 used  on marked equity  from $511.18  dial 20%
+            #######...................
+  RECORD    book closed 101  53W 48L  net $-7.83  fees and funding in
+  FEES      no fills yet this run (the book trades at 00:05 UTC)
+  ------------------------------------------------------------------------------------------------
+
+
+  SESSION SUMMARY --------------------------------------------------------------------------------
+  RAN       5h22m  daily book  0 book fills this run  book closed 101 in all
+  P&L       $-4.49 (-0.92%)  $486.30 > $481.81  maxDD 0.98%
+  CURVE     @@#@#++*#****++====---===--=----=_..._-_.
+  COST      fees $0.00  maker 0 / taker 0 fills
+  ------------------------------------------------------------------------------------------------
+
