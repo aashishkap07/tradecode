@@ -278,7 +278,8 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     leg's own close comes before its stop, as Round 26 modelled. Dry vs paper 0/0 on 19 and 20 Dec, clean days 3
     (restarts keep the count). Restart 20 Dec 13:31 (C557, clean boot). **C555 phone alerts ON 20 Dec 14:06:22**
     (the operator's bot "OMEGA alerts"; test message received); no token-shaped text anywhere on the logs branch.
-    Still off: data/heartbeat.json (the doorbell).
+    **The doorbell (healthchecks.io) ON 20 Dec 14:41:26** ("the dead-man's switch is on"); the operator's test: the bot
+    stopped 14:42:44, back 14:57:03 (~15 min), on again 14:57:14. G5's two alarms done.
 - **B3 DONE: C554 + C555 + C556 (15-18 Dec 2026; report `reports/2026-12-15_b3_dry_run.md`; pre-registered first:
   `reports/2026-12-15_b3_preregistration.md`, 4988a41c). C554 + C555 pushed 17 Dec (86ba91e; the session had stopped
   at its usage limit 15 Dec 05:05 UTC, the operator asked to pick it up); C556 18 Dec.** Routine
