@@ -241,6 +241,9 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     ledger as of its 2026-12-20 run ($1084.84, 10 pairs)"; the log push re-copied, `--check` all OK; omega and
     cloudflared-quick active. MOTD: 0 updates, no "System restart required" (the 25 updates are in); it offers
     26.04.1 LTS (never do-release-upgrade before live has run a while) and 3 ESM updates (Ubuntu Pro; can wait).
+    Verified in the 21:17 IST logs push: omega_detail_20261220_201958.log `OMEGA C558`, the pg copy line 20:20:04,
+    the dry boot, the dead-man's switch on, no Traceback/ERROR; logs/c538_pg.json since 2026-12-20, eq 1084.84, the
+    plan's 10 pairs; no token-shaped text on the logs branch.
   - **Tests:** `omega_c558_test.py` 28 checks (the rule, the plan, the copies, the page with node). Battery
     (history-complete copy): **75/75** after 4 older tests were adapted on purpose: C538 (RISE's entry gap after GST
     30.88%/yr, plain 32.85%; the gaps' words), C542 and C548 (the copies list has 'pg'), C549 (section 4 runs with C558
