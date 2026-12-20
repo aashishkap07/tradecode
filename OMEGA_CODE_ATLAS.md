@@ -237,6 +237,10 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
   - **Preview on the real book (20 Dec run; Delta's own records, CoinDCX's side backed out of the stored plain gap;
     7-day means, so approximate):** all 10 pairs stay above 10%: MEME +160% -> ~+78% (its Delta leg pays ~460%/yr), NOT
     -74% -> ~-13% (its CoinDCX leg pays ~342%/yr; near the exit line), STRK -41% -> ~-28%; the rest change little.
+  - **Installed 20 Dec 20:20 IST** (the operator's screenshot): `OMEGA C558`; 'pg' started "as a copy of your daily
+    ledger as of its 2026-12-20 run ($1084.84, 10 pairs)"; the log push re-copied, `--check` all OK; omega and
+    cloudflared-quick active. MOTD: 0 updates, no "System restart required" (the 25 updates are in); it offers
+    26.04.1 LTS (never do-release-upgrade before live has run a while) and 3 ESM updates (Ubuntu Pro; can wait).
   - **Tests:** `omega_c558_test.py` 28 checks (the rule, the plan, the copies, the page with node). Battery
     (history-complete copy): **75/75** after 4 older tests were adapted on purpose: C538 (RISE's entry gap after GST
     30.88%/yr, plain 32.85%; the gaps' words), C542 and C548 (the copies list has 'pg'), C549 (section 4 runs with C558
