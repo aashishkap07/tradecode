@@ -1,33 +1,33 @@
 {
  "ty": "2026-27",
  "kind": "PAPER",
- "edition": "2026-12-20",
- "prepared": "20 Dec 2026 00:30",
+ "edition": "2026-12-21",
+ "prepared": "21 Dec 2026 00:30",
  "inr_per_usd": 85.0,
  "past": false,
- "cut": "20 Dec 2026",
+ "cut": "21 Dec 2026",
  "itr": {
   "form": "ITR-3",
   "business_code": "21009",
   "code_confirmed": false,
   "pl_no_accounts_speculative": {
-   "turnover": 70658,
-   "gross_profit": 7645,
-   "expenditure": 462,
-   "net": 7183
+   "turnover": 72916,
+   "gross_profit": 7682,
+   "expenditure": 478,
+   "net": 7205
   },
   "bs_no_accounts": {
-   "sundry_debtors": 92144,
+   "sundry_debtors": 92166,
    "sundry_creditors": 0,
    "stock_in_trade": 0,
    "cash_balance": 0,
    "source": "ledger"
   },
   "bp_speculative": {
-   "net": 7183,
+   "net": 7205,
    "additions": 0,
    "deductions": 0,
-   "income": 7183
+   "income": 7205
   },
   "bfla": [],
   "books_44aa": false,
@@ -36,14 +36,14 @@
   "vda": "nil",
   "tds": 0
  },
- "taxable": 7183,
- "tax": 2241,
+ "taxable": 7205,
+ "tax": 2248,
  "losses_cf": [],
  "history": [
   {
    "ty": "2026-27",
-   "turnover": 70658,
-   "net": 7183
+   "turnover": 72916,
+   "net": 7205
   }
  ],
  "checks_ok": true,
