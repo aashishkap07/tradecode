@@ -1,0 +1,22 @@
+
+  ================================================================================================
+  OMEGA C558  PAPER  Binance perps
+  25 Dec 2026   03:34
+  start $469.10 realised  risk dial 20%/month
+  ================================================================================================
+
+  RISK FRAME -------------------------------------------------------------------------------------
+  EQUITY    $469.10 realised  775 markets
+  MONTH     dial 20% = $105.01 this month
+            used $55.94 realised (the guard counts MARKED equity once prices load)
+  BOOK      daily trend + momentum + carry, rebalanced 00:05 UTC
+            month guard on MARKED equity (open P&L counts)  intraday scanner idle
+  ------------------------------------------------------------------------------------------------
+
+
+  SESSION SUMMARY --------------------------------------------------------------------------------
+  RAN       0h00m  daily book  0 book fills this run  book closed 107 in all
+  P&L       $+0.00 (+0.00%)  $480.20 > $480.20  maxDD 0.00%
+  COST      fees $0.00  maker 0 / taker 0 fills
+  ------------------------------------------------------------------------------------------------
+
