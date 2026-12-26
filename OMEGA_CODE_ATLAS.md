@@ -215,6 +215,29 @@ https://claude.ai/artifact/ES2JAoch2kD5uembwApA83, source `reports/2026-10-04_re
     - then `C524_MARK=1 python3 research/c542b_pairs.py XV_CACHE LOGS_DIR`, the report (part 2) and the decision;
     - delete the keys afterwards unless a venue wins;
     - settle it before B2 (15 Nov).
+- **DECEMBER'S PROFIT + ROUND 29 (26 Dec 2026; report `reports/2026-12-26_december_profit.md`; pre-registered first:
+  `research/r29_preregistration.md`, 8d45d38a).** The operator: "this months profit seems too less compared to previously".
+  - **The drop is 21-26 Dec only:** +$0.01 in 6 days (1-20 Dec +$1.05/day, like Nov's +$1.06). Rent $0.23/day (was
+    $0.90-1.25), rent rate 10%/yr (was 49-73%), 5 swaps ($1.57), 53% of slots on dead gaps (Oct 7%, Nov 13%).
+    26 Dec: $1,084.85; Dec +1.97% before / +1.36% after tax. Cause: gaps closed market-wide (26 Dec 09:29 UTC: Delta at
+    exactly the default rate on 167 of 198 coins, CoinDCX 113); the 7-day signal lags (43 coins live >= 20% after GST,
+    2 of the 10 held among them).
+  - **Not G:** since 20 Dec plan +0.01, pg (plain gap) -2.18 (kept NOT -0.90, opened ARK -0.69), f8 +0.24, b15 -0.42,
+    w3 +3.91. The 20 Dec preview was wrong on NOT (it closed 21 Dec).
+  - **Books verified:** identity on 79 days; Delta leg == Delta's records on 122 pair-days (14-26 Dec, to the cent);
+    CoinDCX leg rebuilt from data.binance.vision premiumIndexKlines 1m + the funding formula: 52 of 55 pair-days within
+    $0.05, the 3 others MEME (check against Binance's December fundingRate file in January). fapi.binance.com answers
+    451 here; use the archive.
+  - **History (G, real accounts, x1):** 20 separate 6-day spells <= 0 in 26 months; the next 30 days +1.91% (ordinary
+    +3.44%), 16 of 19 positive; 8 of 26 months <= +1.97%.
+  - **Round 29 (`research/r29_round29.py`; sides8 = Round 28's sides7 + 5 asserted text edits, switch `sx`; checks: the
+    7-day signal == `_s7g`, the base == Round 28's G): NONE PASSES.** $/yr after tax vs G at x5 / x1: W3 0 / +63 (poorer
+    account 19%), W5 +13 / +38 (20%), X3 -42 / +35, E3 +2 / -2, **EX3 +26 / +58** (t 1.98 / 4.97; fails >= $50, t, and
+    the wobble without AIN: 22.2% on 15 Oct 2025, BLESS). EX3 minus G by cost: x1.5 +54, x2 +48, x3 +45, x4 +35.
+  - **Open:** the operator decides whether EX3 runs as a paper copy (recommended; the February pilot measures the real
+    cost, which decides its worth).
+  - **For the monthly review:** run `git fetch origin logs && python3 research/december_ledger.py` for the split by
+    period (rent, price, fees, money at work, rent rate, dead slots) and each trade's promise vs what it earned.
 - **C558: THE PLAN ON G, THE GAP AFTER GST (20 Dec 2026; the operator: "yes switch now"; report
   `reports/2026-12-18_round28_refill_and_gst.md` section 11).** `_OMEGA_VERSION = 'C558'`.
   - **Config** `C558_GST_GAP = True` (False: the plain gap, exactly as before). The GST is the books' own:

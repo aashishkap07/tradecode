@@ -1,0 +1,52 @@
+ROUND 29 (pre-registered: research/r29_preregistration.md): DOES REACTING FASTER TO DEAD GAPS EARN MORE?
+
+check 1: the 7-day signal here == Round 28's G signal: OK
+check 2: the base through sides8 == Round 28's G: OK (after tax 1.7850% / 1.7850% a month, x5)
+  the 26 months done [12s]
+minute data: the archive equals the cache on 6 probed coin-days (largest difference 0.0000%); 202 series were missing and asked for [44s]
+
+THE RESULTS (costs x5; the real accounts; after tax per month; $/yr against the base after calibration)
+          |  pre-tax     t   worst  down poorer | after T1 vs base  x1 T1  Oct+Nov | liq/yr swaps/yr pairs  size | replay low wiped     E $ miss
+base (G)  |   +2.59%  7.11  -1.15%  5/26  54.3% |   +1.79%      +0 +2.38%   +3.11% |    2.3       77   8.0   85% |      46.7%     0   -40.6    0
+W3        |   +2.59%  5.53  -2.86%  7/26  19.0% |   +1.78%      -0 +2.90%   +4.22% |    3.7      147   8.2   89% |      51.5%     0   -97.9    0
+W5        |   +2.75%  6.55  -2.11%  6/26  20.4% |   +1.89%     +13 +2.70%   +5.11% |    3.3      103   8.1   87% |      36.6%     0    -5.6    0
+X3        |   +2.09%  4.28  -3.89%  8/26  55.6% |   +1.44%     -42 +2.67%   +3.20% |    2.8      110   7.9   90% |      52.1%     0  -120.3    0
+E3        |   +2.62%  7.30  -0.95%  5/26  56.0% |   +1.80%      +2 +2.36%   +3.25% |    2.3       75   8.0   85% |      46.3%     0   -28.0    0
+EX3       |   +2.91%  6.94  -1.18%  5/26  62.7% |   +2.00%     +26 +2.86%   +3.92% |    3.3      115   7.7   89% |      52.3%     0   -65.4    0
+
+W3: FAIL -- poorer account >= 40%; list wobble holds; >= $50 a year more after tax (calibrated); daily difference HAC t >= 2.5; ahead in >= 3 of the half-years
+   vs the base: -0 $/yr after tax at x5 (HAC t -0.01); at x1 +63 $/yr (t 4.75); half-years 2024H2 $-20, 2025H1 $-23, 2025H2 $-48, 2026H1 $+37, 2026H2 $+54; Oct-Nov +1.11 pts
+   wobble: without AIN worst -2.86% low 52.4%; without HANA worst -2.86% low 16.0%; without SOLV worst -2.86% low 16.0%; without VANA worst -2.86% low 20.6%; without M worst -2.86% low 19.5%; floor $75k worst -2.86% low 18.1%; floor $150k worst -2.53% low 18.8%
+   the lowest replay day 2026-05-07
+
+W5: FAIL -- poorer account >= 40%; list wobble holds; >= $50 a year more after tax (calibrated); daily difference HAC t >= 2.5; ahead in >= 3 of the half-years
+   vs the base: +13 $/yr after tax at x5 (HAC t 1.05); at x1 +38 $/yr (t 3.62); half-years 2024H2 $-14, 2025H1 $-4, 2025H2 $-19, 2026H1 $+33, 2026H2 $+46; Oct-Nov +2.00 pts
+   wobble: without HANA worst -2.11% low 18.9%; without AIN worst -2.11% low 12.6%; without VANA worst -2.11% low 20.1%; without SOLV worst -2.11% low 52.7%; without ARIA worst -2.11% low 20.4%; floor $75k worst -2.11% low 52.6%; floor $150k worst -2.14% low 22.5%
+   the lowest replay day 2025-10-24
+
+X3: FAIL -- both years positive; >= $50 a year more after tax (calibrated); daily difference HAC t >= 2.5; ahead in >= 3 of the half-years
+   vs the base: -42 $/yr after tax at x5 (HAC t -2.49); at x1 +35 $/yr (t 3.23); half-years 2024H2 $-22, 2025H1 $-55, 2025H2 $-90, 2026H1 $+27, 2026H2 $+8; Oct-Nov +0.08 pts
+   wobble: without AIN worst -3.89% low 54.0%; without HANA worst -3.89% low 44.3%; without VANA worst -3.77% low 43.1%; without M worst -3.71% low 53.5%; without MEME worst -3.77% low 41.1%; floor $75k worst -3.87% low 47.7%; floor $150k worst -2.66% low 46.5%
+   the lowest replay day 2026-05-07
+
+E3: FAIL -- list wobble holds; >= $50 a year more after tax (calibrated); daily difference HAC t >= 2.5; ahead at costs x1
+   vs the base: +2 $/yr after tax at x5 (HAC t 0.58); at x1 -2 $/yr (t -1.15); half-years 2024H2 $+3, 2025H1 $+6, 2025H2 $+0, 2026H1 $+1, 2026H2 $-5; Oct-Nov +0.14 pts
+   wobble: without AIN worst -0.95% low 56.0%; without VANA worst -0.95% low 56.0%; without BLESS worst -0.95% low 56.0%; without MEME worst -0.80% low 49.8%; without ARIA worst -0.95% low 56.0%; floor $75k worst -0.95% low 56.0%; floor $150k worst -0.93% low 25.2%
+   the lowest replay day 2026-09-02
+
+EX3: FAIL -- list wobble holds; >= $50 a year more after tax (calibrated); daily difference HAC t >= 2.5
+   vs the base: +26 $/yr after tax at x5 (HAC t 1.98); at x1 +58 $/yr (t 4.97); half-years 2024H2 $-3, 2025H1 $+7, 2025H2 $-17, 2026H1 $+65, 2026H2 $+30; Oct-Nov +0.81 pts
+   wobble: without AIN worst -1.18% low 22.2%; without HANA worst -1.18% low 50.0%; without VANA worst -1.18% low 47.8%; without SOLV worst -1.18% low 49.5%; without M worst -1.18% low 62.6%; floor $75k worst -1.18% low 62.2%; floor $150k worst -0.97% low 50.8%
+   the lowest replay day 2026-05-07
+
+ROUND 29 RESULT: none passes -- the plan (G, 7 days) stays as it is
+
+REPORTED: the plan's flat spells in history (20 separate 6-day stretches at or below zero, real costs)
+   base (G)  in the spell -0.13%, the 30 days after +1.91%, an ordinary 30 days +3.44%
+   W3        in the spell +0.17%, the 30 days after +2.40%, an ordinary 30 days +4.20%
+   W5        in the spell -0.05%, the 30 days after +2.13%, an ordinary 30 days +3.90%
+   X3        in the spell -0.08%, the 30 days after +1.98%, an ordinary 30 days +3.86%
+   E3        in the spell -0.13%, the 30 days after +1.88%, an ordinary 30 days +3.42%
+   EX3       in the spell +0.09%, the 30 days after +2.15%, an ordinary 30 days +4.14%
+
+[58s]
