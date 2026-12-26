@@ -1,0 +1,31 @@
+THE DECEMBER REFRESH, ITEMS (a), (e), (f), (g), (h): 60 coins (research/r26_round26.json, read 2026-12-04 06:47 UTC); 2024-10-01 -> 2026-11-30
+
+(a) THE PLAN'S RESEARCH (10 x 10%, K6; Round 23's engine)
+   costs x5: average month +4.00% before tax, after tax +2.75%; worst -1.38%; 6 of 26 months negative; HAC t 7.36; years +9.6% / +89.7%
+   costs x1: average month +4.88% before tax, after tax +3.36%; months from -0.29% to +12.02% (median +3.75%)
+   the poorer account's lowest point: 29.8% constant dollar (Round 23's booking), -17.7% constant quantity (as real futures hold)
+   2026-10: research x1 +4.32% (x5 +3.69%), the paper ledger +3.43% -- inside the research's range [-0.29%, +12.02%]: yes; 50th percentile of its months
+   2026-11: research x1 +2.23% (x5 +0.95%), the paper ledger +3.07% -- inside the research's range [-0.29%, +12.02%]: yes; 46th percentile of its months
+   every month (x1): 2024-10 +0.9%, 2024-11 +0.1%, 2024-12 +0.2%, 2025-01 -0.3%, 2025-02 +2.5%, 2025-03 +0.4%, 2025-04 +1.8%, 2025-05 +2.1%, 2025-06 +2.7%, 2025-07 +1.5%, 2025-08 +3.2%, 2025-09 +6.9%, 2025-10 +6.9%, 2025-11 +10.3%, 2025-12 +11.0%, 2026-01 +9.6%, 2026-02 +12.0%, 2026-03 +10.9%, 2026-04 +11.1%, 2026-05 +6.4%, 2026-06 +1.1%, 2026-07 +7.1%, 2026-08 +7.6%, 2026-09 +4.4%, 2026-10 +4.3%, 2026-11 +2.2%
+
+(a) ROUND 24'S D -- IS THE EDGE FADING? widest-10 gap trend +68 points a year (HAC t 3.20); the plan's monthly net trend +3.41 points a year (HAC t 2.22)
+   first 18 months vs the last 8: gap 87% -> 133%/yr; net +3.77% -> +4.50% a month; Oct-Nov 2026: gap 85%/yr, net +2.32% a month
+
+(a) C547'S LINE -- the jump on an account's largest short leg that would empty it (base book, cross):
+   constant dollar  : median +499%, 5th percentile +362%, the worst day +193%; under +300% on 2.0% of account-days, under +530% on 65%
+   constant quantity: median +446%, 5th percentile +165%, the worst day +59%; under +300% on 17.1% of account-days, under +530% on 74%
+
+(e) THE TIMING COPIES' HISTORY FIGURES (research/c537_timing.py, CoinDCX's 60 coins, the C549 rule, 2024-10 .. 2026-11; rolling 30-day windows on $1,000, costs x1)
+   f8: $+1.07 a month vs the daily rule, ahead in 65% of 30-day windows (from $-3.67 to $+16.66); Round 19 had $2.90, 82%
+   w3: $+5.64 a month vs the daily rule, ahead in 65% of 30-day windows (from $-9.84 to $+36.85); Round 19 had $6.40, 62%
+
+(f) 15 PAIRS OF 12% (cap 9 of 15): before tax +6.18% a month (the plan +4.00%), $+21.82 a month ahead, in 22 of 26 months; after tax +4.25% (+180 $/yr); worst month -2.04%; the poorer account's lowest -61.1% (constant dollar); Oct-Nov 2026 $+49.30 vs the plan
+
+(g) S80 (swap the weakest pair for one >= 80%/yr wider; K6 on): after tax +8 $/yr vs the plan; difference HAC t 0.74; half-years 2024H2 $+0.0, 2025H1 $+0.0, 2025H2 $+25.7, 2026H1 $-37.5, 2026H2 $+36.0; Oct-Nov 2026 $-6.81; 95 swaps -> FAIL: >= $50 a year more after tax, daily difference HAC t >= 2.5, ahead in >= 3 of the half-years, ahead on Oct-Nov 2026 alone
+
+(h) THE THREE AFTER-TAX READINGS, a month (costs x5; in brackets costs x1)
+   no cap (Round 22b's engine)  before tax                                       +4.40% (+5.31%)
+   no cap (Round 22b's engine)  business income, both legs netted (the opinion)  +3.02% (+3.65%)
+   no cap (Round 22b's engine)  the CoinDCX leg alone a VDA                      -0.26% (+0.45%)
+   no cap (Round 22b's engine)  both legs VDAs                                   -3.99% (-3.23%)
+   with the K6 cap (Round 23's)  business income +2.75% (+3.36%); the CoinDCX leg a VDA -1.44% (-0.75%)

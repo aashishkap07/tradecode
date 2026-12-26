@@ -1,0 +1,61 @@
+{
+ "ty": "2026-27",
+ "kind": "PAPER",
+ "edition": "5",
+ "prepared": "04 Dec 2026 11:55",
+ "inr_per_usd": 85.0,
+ "past": false,
+ "cut": "04 Dec 2026",
+ "itr": {
+  "form": "ITR-3",
+  "business_code": "21009",
+  "code_confirmed": false,
+  "pl_no_accounts_speculative": {
+   "turnover": 38925,
+   "gross_profit": 6216,
+   "expenditure": 397,
+   "net": 5818
+  },
+  "bs_no_accounts": {
+   "sundry_debtors": 90779,
+   "sundry_creditors": 0,
+   "stock_in_trade": 0,
+   "cash_balance": 0,
+   "source": "ledger"
+  },
+  "bp_speculative": {
+   "net": 5818,
+   "additions": 0,
+   "deductions": 0,
+   "income": 5818
+  },
+  "bfla": [],
+  "books_44aa": false,
+  "audit_44ab": false,
+  "presumptive": false,
+  "vda": "nil",
+  "tds": 0
+ },
+ "taxable": 5818,
+ "tax": 1815,
+ "losses_cf": [],
+ "history": [
+  {
+   "ty": "2026-27",
+   "turnover": 38925,
+   "net": 5818
+  }
+ ],
+ "checks_ok": true,
+ "complete": {
+  "done": 2,
+  "of": 7,
+  "open": [
+   "Your name, PAN and account IDs on the server copy (section 1)",
+   "Business code confirmed in this year's ITR-3 utility",
+   "This year's legal due date confirmed",
+   "Delta Exchange India's operating company and FIU-IND number",
+   "Reviewed with your adviser before handover"
+  ]
+ }
+}
